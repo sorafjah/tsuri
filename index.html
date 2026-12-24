@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2f7fb8">
+<title>ぐるぐるフィッシング</title>
+<meta name="description" content="スマホを ふって なげて、ゆびを ぐるぐる まわして つりあげる 3Dの つりゲーム。いけ・かわ・うみの 30しゅるいを あつめよう。">
+<meta property="og:title" content="ぐるぐるフィッシング"><meta property="og:description" content="ふって なげて、ぐるぐる まいて、30しゅるいの さかなを あつめよう。"><meta property="og:image" content="https://sorafjah.github.io/tsuri/ogp.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2026-12-24a">
+</head>
+<body>
+<!-- build 2026-12-24a -->
+<canvas id="c"></canvas>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-swing" viewBox="0 0 64 64"><g transform="rotate(22 32 40)"><rect x="22" y="14" width="20" height="36" rx="4" fill="#17324f"/><rect x="25" y="19" width="14" height="24" rx="1" fill="#8fdcf5"/><circle cx="32" cy="46.5" r="1.8" fill="#fff"/></g><g fill="none" stroke="#e8452c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 27 Q18 12 34 7"/><path d="M27 3 L35 7 L30 14"/></g></symbol>
+<symbol id="i-btn" viewBox="0 0 64 64"><circle cx="30" cy="25" r="19" fill="#e8452c"/><circle cx="30" cy="22" r="19" fill="#ff6a4a"/><path d="M29 24 a4 4 0 0 1 8 0 V38 l9 2.4 q5 1.4 4.4 6.6 L48.6 60 H33 L24.4 48 q-2-4 2-5 L29 45 Z" fill="#ffe3c8" stroke="#17324f" stroke-width="2.6" stroke-linejoin="round"/></symbol>
+<symbol id="i-pond" viewBox="0 0 64 44"><rect width="64" height="44" rx="6" fill="#9fd6a4"/><ellipse cx="32" cy="30" rx="29" ry="12" fill="#4a9a86"/><path d="M18 31 l9-3 a9 4 0 1 1-9 3z" fill="#a8d65a"/><path d="M41 26 l7-2 a7 3 0 1 1-7 2z" fill="#a8d65a"/><path d="M22 24 q-5-5 0-9 q2 3 2 5 q1-3 4-5 q3 5-2 9z" fill="#ff9dbf"/><path d="M54 22 V6 M58 24 V10" stroke="#5c7f35" stroke-width="2"/><rect x="52.4" y="5" width="3.4" height="9" rx="1.7" fill="#7a4a24"/></symbol>
+<symbol id="i-river" viewBox="0 0 64 44"><rect width="64" height="44" rx="6" fill="#bfe3f2"/><path d="M0 26 L14 8 L26 22 L42 4 L64 26 V38 H0z" fill="#4f8f5a"/><path d="M34 14 h6 l3 14 h-12z" fill="#fff"/><path d="M24 28 H48 Q64 34 64 44 H6 Q8 34 24 28z" fill="#3fa9b8"/><path d="M22 35 h14 M34 40 h16" stroke="#d8f6fa" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="13" cy="38" rx="7" ry="4.5" fill="#8b8f92"/></symbol>
+<symbol id="i-sea" viewBox="0 0 64 44"><rect width="64" height="44" rx="6" fill="#9adcf8"/><circle cx="13" cy="11" r="6" fill="#ffd84a"/><rect y="22" width="64" height="22" rx="4" fill="#1f86cc"/><path d="M0 26 q8-6 16 0 t16 0 t16 0 t16 0" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M46 22 l1.6-13 h6 L55 22z" fill="#fff"/><path d="M47 16.5 h7.6 l-.4-3.6 h-6.8z M46.6 9 l4-5 4 5z" fill="#e8452c"/></symbol>
+<symbol id="i-fish" viewBox="0 0 64 40"><path d="M4 20 Q20 0 42 14 L58 5 Q52 20 58 35 L42 26 Q20 40 4 20z"/><circle cx="17" cy="17" r="3" fill="#fff"/></symbol>
+<symbol id="i-gear" viewBox="0 0 48 48"><path d="M21 4h6l1.4 5.4 4 1.7 4.9-2.8 4.3 4.3-2.8 4.9 1.7 4L46 24v3l-5.5 1.6-1.7 4 2.8 4.8-4.3 4.3-4.8-2.8-4 1.7L27 46h-6l-1.5-5.4-4-1.7-4.8 2.8-4.3-4.3 2.8-4.8-1.7-4L2 27v-6l5.4-1.5 1.8-4-2.8-4.8 4.3-4.3 4.8 2.8 4-1.8z"/><circle cx="24" cy="24" r="7.5" fill="#fff8e6"/></symbol>
+<symbol id="i-book" viewBox="0 0 48 48"><path d="M24 11 Q14 4 4 8 V40 Q14 36 24 43 Q34 36 44 40 V8 Q34 4 24 11z"/><path d="M24 12 V42" stroke="#fff8e6" stroke-width="2.6"/><path d="M9 20 q6-6 11 0 l-1.5 0 q-4.500 5-9.500 0z" fill="#fff8e6"/></symbol>
+<symbol id="f-cast" viewBox="0 0 120 92"><path d="M0 58 Q30 52 60 58 T120 58 V92 H0z" fill="#4fb3dc"/><path d="M14 88 L46 14" stroke="#17324f" stroke-width="5" stroke-linecap="round"/><path d="M46 14 Q92 4 100 50" fill="none" stroke="#17324f" stroke-width="2" stroke-dasharray="5 4"/><g transform="translate(100 56)"><path d="M0-14 V-4" stroke="#e8452c" stroke-width="4" stroke-linecap="round"/><path d="M-9 0 a9 9 0 0 1 18 0z" fill="#e8452c"/><path d="M-9 0 a9 11 0 0 0 18 0z" fill="#fff" stroke="#17324f" stroke-width="1.500"/></g></symbol>
+<symbol id="f-hook" viewBox="0 0 120 92"><path d="M0 34 Q30 28 60 34 T120 34 V92 H0z" fill="#4fb3dc"/><g transform="translate(40 46)"><path d="M0-16 V-5" stroke="#e8452c" stroke-width="5" stroke-linecap="round"/><path d="M-11 0 a11 11 0 0 1 22 0z" fill="#e8452c"/><path d="M-11 0 a11 13 0 0 0 22 0z" fill="#fff"/></g><path d="M40 62 v18 m-8-8 l8 9 8-9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 32 q28-10 56 0" fill="none" stroke="#fff" stroke-width="3"/><path d="M86 40 a5 5 0 0 1 10 0 V58 l10 2.600 q6 2 5 8 L108 88 H90 L79 71 q-2-5 3-6 l4 2z" fill="#ffe3c8" stroke="#17324f" stroke-width="3" stroke-linejoin="round"/><path d="M91 14 v10 M75 22 l6 7 M107 22 l-6 7" stroke="#e8452c" stroke-width="5" stroke-linecap="round"/><text x="33" y="22" font-size="24" font-weight="700" fill="#e8452c">！</text></symbol>
+<symbol id="f-reel" viewBox="0 0 120 92"><circle cx="54" cy="46" r="33" fill="none" stroke="#e8452c" stroke-width="7" stroke-dasharray="160 48" stroke-linecap="round" transform="rotate(20 54 46)"/><path d="M90 24 L88.500 47 L71 33z" fill="#e8452c"/><circle cx="54" cy="46" r="15" fill="#17324f"/><circle cx="54" cy="46" r="8" fill="#ffd21f"/><path d="M76 50 a5 5 0 0 1 10 0 V62 l9 2.400 q6 2 5 8 L97 92 H81 L70 76 q-2-5 3-6 l3 2z" fill="#ffe3c8" stroke="#17324f" stroke-width="3" stroke-linejoin="round"/></symbol>
+<symbol id="f-stop" viewBox="0 0 120 92"><path d="M0 60 Q30 54 60 60 T120 60 V92 H0z" fill="#4fb3dc"/><g transform="translate(4 14) rotate(-14 32 20)"><path d="M4 20 Q20 0 42 14 L58 5 Q52 20 58 35 L42 26 Q20 40 4 20z" fill="#2f7f8c"/><circle cx="17" cy="17" r="3.400" fill="#fff"/></g><path d="M8 58 l-5-10 M66 56 l8-9 M36 56 v-8" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M80 48 V26 a4 4 0 0 1 8 0 V20 a4 4 0 0 1 8 0 V22 a4 4 0 0 1 8 0 V28 a4 4 0 0 1 8 0 V54 q0 18-16 18 q-10 0-15-9 L73 50 q-1-6 7-2z" fill="#ffe3c8" stroke="#17324f" stroke-width="3" stroke-linejoin="round"/></symbol>
+<symbol id="f-safe" viewBox="0 0 120 92"><circle cx="60" cy="50" r="40" fill="none" stroke="#e8a81c" stroke-width="4" stroke-dasharray="9 8"/><circle cx="60" cy="26" r="11" fill="#ffe3c8" stroke="#17324f" stroke-width="3"/><path d="M44 78 V52 q0-12 16-12 t16 12 V78" fill="#4fb3dc" stroke="#17324f" stroke-width="3"/><path d="M62 58 L82 44" stroke="#ffe3c8" stroke-width="9" stroke-linecap="round"/><rect x="80" y="24" width="14" height="25" rx="3" fill="#17324f" transform="rotate(14 87 36)"/><circle cx="83" cy="43" r="6.500" fill="#ffe3c8" stroke="#17324f" stroke-width="2.500"/><g fill="none" stroke="#e8452c" stroke-width="5" stroke-linecap="round"><path d="M10 40 l12 12 M22 40 l-12 12"/><path d="M103 66 l10 10 M113 66 l-10 10"/></g></symbol>
+</defs></svg>
+
+<div id="hud" hidden>
+  <div id="top"><div id="clock"><b id="tm">3:00</b></div><div id="cnt"><svg><use href="#i-fish"/></svg><b id="cn">0</b></div></div>
+  <div id="side"><button id="bHelp" aria-label="あそびかた">？</button><button id="bDex" aria-label="ずかん"><svg><use href="#i-book"/></svg><i id="dn">0</i></button><button id="bSet" aria-label="せってい"><svg><use href="#i-gear"/></svg></button></div>
+  <div id="gauge"><div id="gf"><i></i></div><div class="gl"><span>ゆるい</span><b id="gt">いいかんじ</b><span>きれる！</span></div><div id="gd">あと <b id="dm">10</b>m</div></div>
+  <div id="msg"></div>
+  <div id="hit"><b>いまだ！</b><span>タップ！</span></div>
+  <div id="ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="10" stroke-dasharray="16 11"/><g id="ra"><path d="M100 1 L128 14 L100 28z" fill="#ffd21f"/><path d="M100 199 L72 186 L100 172z" fill="#ffd21f"/></g></svg><span>ゆびで ぐるぐる！</span></div>
+  <button id="cast"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="62" class="bg"/><circle cx="70" cy="70" r="62" class="pw" id="pw"/></svg><span><b>なげる</b><i id="ct">ながく おす</i></span></button>
+  <div id="swing"><div class="ph"><svg><use href="#i-swing"/></svg></div><p>スマホを ふって なげよう</p><button id="toBtn">ボタンで なげる</button></div>
+  <button id="recall">なげなおす</button>
+</div>
+
+<div id="catch" hidden><div class="hd"><em id="cN">はじめて！</em><h2 id="cT"></h2><p id="cS"><b></b>cm</p></div><div class="ft"><p id="cF"></p><button class="go" id="cB">つづける</button></div></div>
+
+<div id="title" class="ov"><div class="card">
+  <h1><span id="nm1">ぐるぐる</span><span id="nm2">フィッシング</span></h1>
+  <h3>ばしょ</h3><div class="pick pl" id="sP"><button><svg><use href="#i-pond"/></svg>いけ</button><button><svg><use href="#i-river"/></svg>かわ</button><button><svg><use href="#i-sea"/></svg>うみ</button></div>
+  <h3>なげかた</h3><div class="pick md" id="sM"><button><svg><use href="#i-swing"/></svg><span>ふって<br>なげる</span></button><button><svg><use href="#i-btn"/></svg><span>ボタンで<br>なげる</span></button></div>
+  <h3>じかん</h3><div class="pick tx" id="sT"><button>3ぷん</button><button>のんびり</button></div>
+  <button class="go" id="next">つぎへ</button>
+</div></div>
+
+<div id="how" class="ov" hidden><div class="card">
+  <h1 class="s">あそびかた</h1>
+  <div class="care" id="care"><svg><use href="#f-safe"/></svg><p>まわりに <ruby>気<rt>き</rt></ruby>をつけて、<br>しっかり <ruby>持<rt>も</rt></ruby>ってね</p></div>
+  <ol class="st"><li><svg><use href="#f-cast"/></svg><p><b>なげる</b><span id="hM"></span></p></li><li><svg><use href="#f-hook"/></svg><p><b>タップ！</b><span>ウキが しずんだら</span></p></li><li><svg><use href="#f-reel"/></svg><p><b>ぐるぐる まく</b><span>ゆびで えんを かく</span></p></li><li><svg><use href="#f-stop"/></svg><p><b>あばれたら とめる</b><span>あかく なったら きけん</span></p></li></ol>
+  <p class="pc">パソコン：スペースキーを おして なげる・タップ・まく（マウスを ぐるぐる でも まける）</p>
+  <button class="go" id="start">はじめる</button>
+</div></div>
+
+<div id="dex" class="ov" hidden><div class="card tall"><header><h1 class="s">さかな ずかん</h1><span id="dc"></span><button class="x" data-x aria-label="とじる">×</button></header><div class="tabs" id="dT"><button>いけ</button><button>かわ</button><button>うみ</button></div><div id="dG"></div><p class="nt">ずかんは ゲームを とじると きえます</p></div></div>
+
+<div id="set" class="ov" hidden><div class="card"><header><h1 class="s">せってい</h1><button class="x" data-x aria-label="とじる">×</button></header>
+  <h3>なげかた</h3><div class="pick md" id="tM"><button><svg><use href="#i-swing"/></svg><span>ふって<br>なげる</span></button><button><svg><use href="#i-btn"/></svg><span>ボタンで<br>なげる</span></button></div>
+  <h3>ばしょ</h3><div class="pick pl" id="tP"><button><svg><use href="#i-pond"/></svg>いけ</button><button><svg><use href="#i-river"/></svg>かわ</button><button><svg><use href="#i-sea"/></svg>うみ</button></div>
+  <h3>おと</h3><div class="pick tx" id="tS"><button>あり</button><button>なし</button></div>
+  <button class="go" data-x>つりに もどる</button><button class="go sub" id="quit">おわりに する</button></div></div>
+
+<div id="end" class="ov" hidden><div class="card"><h1 class="s" id="eT">じかんに なったよ！</h1><div class="sum"><div><b id="eN">0</b>ひき つれた</div><div><b id="eD">0</b>／30 ずかん</div></div><div id="eL"></div><button class="go" id="again">もう1かい</button><button class="go sub" id="eDex">ずかんを みる</button><button class="go sub" id="home">ばしょを えらぶ</button></div></div>
+
+<div id="rot" class="ov" hidden><div class="card c"><svg viewBox="0 0 80 80"><rect x="6" y="26" width="48" height="28" rx="5" fill="none" stroke="#9bb3c4" stroke-width="4" stroke-dasharray="6 5"/><rect x="44" y="14" width="28" height="50" rx="5" fill="#17324f"/><rect x="48" y="20" width="20" height="36" rx="1" fill="#8fdcf5"/><path d="M18 20 Q26 6 40 8 m-7-5 l8 5 -6 7" fill="none" stroke="#e8452c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h1 class="s">スマホを たてに してね</h1></div></div>
+<div id="err" class="ov" hidden><div class="card c"><h1 class="s">よみこめませんでした</h1><p>もういちど ひらいてみてね</p></div></div>
+<div id="toast"></div><div id="ver">v2026-12-24a</div>
+<script>window.addEventListener('error',function(e){if(!window.__game)document.getElementById('err').hidden=false},true)</script>
+<script type="module" src="js/main.js?v=2026-12-24a"></script>
+</body>
+</html>
