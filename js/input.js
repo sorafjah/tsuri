@@ -1,5 +1,5 @@
 // 指のぐるぐる と 端末のふり を読みとる（画面なしで動く）
-import {CFG} from './cfg.js?v=2026-12-24a';
+import {CFG} from './cfg.js?v=2026-12-25a';
 const TAU=Math.PI*2,wrap=a=>{a%=TAU;return a>Math.PI?a-TAU:a<-Math.PI?a+TAU:a};
 // 指の「進む向き」の回りぐあいを数える。円の中心がどこでも、右回りでも左回りでも同じに読める
 export class Circle{

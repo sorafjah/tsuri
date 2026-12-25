@@ -1,6 +1,6 @@
 // 空と水。水は うつりこみ（上下さかさのカメラ）＋さざなみ＋輪のもよう
-import * as T from './three.js?v=2026-12-24a';
-import {waveNormal,noise,fbm} from './tex.js?v=2026-12-24a';
+import * as T from './three.js?v=2026-12-25a';
+import {waveNormal,noise,fbm} from './tex.js?v=2026-12-25a';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 export const waveH=(A,x,z,t)=>A*(Math.sin(x*.32+t*1.05)+.7*Math.sin(z*.55-t*1.35+x*.21)+.35*Math.sin(x*.9+z*.7+t*2.1))/2.05;
 let nTex;export function noiseTex(){if(nTex)return nTex;const n=256,N=noise(256,11),d=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=(y*n+x)*4;d[i]=fbm(N,x/8,y/8,4)*255;d[i+1]=fbm(N,x/4+40,y/4+9,3)*255;d[i+2]=N(x*1.0,y*1.0)*255;d[i+3]=255}

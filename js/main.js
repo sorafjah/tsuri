@@ -1,15 +1,15 @@
-import * as T from './three.js?v=2026-12-24a';
-import {CFG,VERSION} from './cfg.js?v=2026-12-24a';
-import {FISH,PLACES} from './species.js?v=2026-12-24a';
-import {Sim} from './sim.js?v=2026-12-24a';
-import {Circle,Swing} from './input.js?v=2026-12-24a';
-import {makeSky,makeWater,waveH} from './water.js?v=2026-12-24a';
-import {World,LOOK} from './places.js?v=2026-12-24a';
-import {Rig,Splash,Shadow} from './rig.js?v=2026-12-24a';
-import {Show} from './show.js?v=2026-12-24a';
-import {makeFish} from './fish.js?v=2026-12-24a';
-import {clamp,lerp,smooth} from './tex.js?v=2026-12-24a';
-import * as Au from './audio.js?v=2026-12-24a';
+import * as T from './three.js?v=2026-12-25a';
+import {CFG,VERSION} from './cfg.js?v=2026-12-25a';
+import {FISH,PLACES} from './species.js?v=2026-12-25a';
+import {Sim} from './sim.js?v=2026-12-25a';
+import {Circle,Swing} from './input.js?v=2026-12-25a';
+import {makeSky,makeWater,waveH} from './water.js?v=2026-12-25a';
+import {World,LOOK} from './places.js?v=2026-12-25a';
+import {Rig,Splash,Shadow} from './rig.js?v=2026-12-25a';
+import {Show} from './show.js?v=2026-12-25a';
+import {makeFish} from './fish.js?v=2026-12-25a';
+import {clamp,lerp,smooth} from './tex.js?v=2026-12-25a';
+import * as Au from './audio.js?v=2026-12-25a';
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=new URLSearchParams(location.search);
 // ---- 画面 ----
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true,powerPreference:'high-performance'});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.setClearColor('#000',0);
@@ -23,7 +23,7 @@ addEventListener('resize',size);
 const sim=new Sim();const S={mode:0,place:0,free:0,playing:false,ov:'title',sound:1,charge:-1,swingOK:null,first:0};
 const circle=new Circle(),swing=new Swing(p=>{if(canCast())doCast(p)});
 const canAct=()=>S.playing&&!S.ov&&!S.rot,canCast=()=>canAct()&&sim.st==='ready'&&!sim.over;
-const zOf=d=>-(d+1.6),wh=(x,z)=>waveH(water.u.A.value/(1+Math.hypot(x,z)*.012),x,z,water.u.t.value);
+const zOf=d=>-(d+3.4),wh=(x,z)=>waveH(water.u.A.value/(1+Math.hypot(x,z)*.012),x,z,water.u.t.value);
 let fishM=null,fishFor=null,flyFrom=V(),crankT=0,tick=0,pitchO=0,caught=null,dexView=null,keyReel=false,castAt=-9,time=0;
 const thumbs={};
 // ---- ことば（漢字に ふりがな） ----
@@ -128,10 +128,10 @@ function step(dt){time+=dt;const run=S.playing&&!S.ov&&!S.rot,st=sim.st;
   else{B.visible=false;end.set(x,-.05,z);sag=.35*(1-clamp(sim.tension*1.6))}
   // 魚
   const L=LOOK[world.i];let sh=0;if(f&&fishFor!==f.f&&s!=='show')prepFish(f.f);
-  if(f&&(inSea||fight)){const cm=f.cm,D2=Math.abs(zOf(f.z)),len=clamp(cm/100*1.5+.4,.5,2.9)*(1+D2*.018),fx=f.x,fz=zOf(f.z);let h;
-    if(!fight){const dx=x-fx,dz=z-fz,l=Math.hypot(dx,dz);h=l>.15?Math.atan2(dz,-dx):f.h}else if(ph==='run')h=Math.atan2(-.8,-(sim.vx||.1))+Math.sin(time*9)*.35;else h=Math.atan2(1,(fx)*.12)+Math.sin(time*2.4)*.5;
-    f.h+=Math.atan2(Math.sin(h-f.h),Math.cos(h-f.h))*Math.min(1,dt*5);sh=L.shadow*(fight?1.15:smooth(0,.9,sim.wt));shade.kind(f.f.sh).put(fx-(fight?0:-Math.cos(f.h)*len*.62),fz-(fight?0:Math.sin(f.h)*len*.62),f.h,len,sh,wh(fx,fz),dt,fight?2.4:1);
-    if(fishM&&fight){let y=-.24*len,rz=0;if(S.jump>=0&&S.jump<.85&&(ph==='run'||S.jump>0)){S.jump+=dt;const u=S.jump/.85;y=Math.sin(u*3.14)*(.55+len*.42)-.12;rz=(.8-1.6*u);spl.drip(V(fx,Math.max(.1,y),fz),2);if(u>=1){S.jump=-1;spl.burst(fx,fz,1.7,56);water.ripple(fx,fz,1.7);Au.play('splash',1.2)}}else if(ph==='run')y=-.1*len+Math.sin(time*13)*.05*len;fishM.visible=true;fishM.scale.setScalar(len*.95);fishM.position.set(fx,y+wh(fx,fz),fz);fishM.rotation.set(0,f.h,0);fishM.rotateZ(-rz+(f.f.up?1.57:0));fishM.userData.swim(dt*(ph==='run'?26:11),ph==='run'?1.9:1.1);
+  if(f&&(inSea||fight)){const cm=f.cm,D2=Math.abs(zOf(f.z)),len=clamp(cm/100*1.6+.6,.75,3)*(1+D2*.026),fx=f.x,fz=zOf(f.z);let h;
+    if(!fight){const dx=x-fx,dz=z-fz,l=Math.hypot(dx,dz);h=l>.15?Math.atan2(dz,-dx):f.h}else if(ph==='run')h=Math.atan2(-.35,-(sim.vx||.1))+Math.sin(time*9)*.35;else {const sd=Math.sin(time*.55)>=0?1:-1;h=Math.atan2(.45,sd)+Math.sin(time*2.4)*.28};
+    f.h+=Math.atan2(Math.sin(h-f.h),Math.cos(h-f.h))*Math.min(1,dt*5);sh=L.shadow*(fight?.7:smooth(0,.9,sim.wt));shade.kind(f.f.sh).put(fx-(fight?0:-Math.cos(f.h)*len*.62),fz-(fight?0:Math.sin(f.h)*len*.62),f.h,len,sh,wh(fx,fz),dt,fight?2.4:1);
+    if(fishM&&fight){let y=.045*len+Math.sin(time*3.1)*.02*len,rz=0;if(S.jump>=0&&S.jump<.85&&(ph==='run'||S.jump>0)){S.jump+=dt;const u=S.jump/.85;y=Math.sin(u*3.14)*(.55+len*.42)-.12;rz=(.8-1.6*u);spl.drip(V(fx,Math.max(.1,y),fz),2);if(u>=1){S.jump=-1;spl.burst(fx,fz,1.7,56);water.ripple(fx,fz,1.7);Au.play('splash',1.2)}}else if(ph==='run')y=.07*len+Math.sin(time*13)*.06*len;fishM.visible=true;fishM.scale.setScalar(len*.95);fishM.position.set(fx,y+wh(fx,fz),fz);fishM.rotation.set(0,f.h,0);fishM.rotateZ(-rz+(f.f.up?1.57:0));fishM.userData.swim(dt*(ph==='run'?26:11),ph==='run'?1.9:1.1);end.set(f.f.up?0:-.47,0,0).applyQuaternion(fishM.quaternion).multiplyScalar(len*.95).add(fishM.position);
       if(Math.random()<dt*(ph==='run'?11:2.2)){spl.burst(fx,fz,ph==='run'?1.05:.5,ph==='run'?13:5);water.ripple(fx,fz,ph==='run'?1:.5)}}}
   if(!sh)shade.m.visible=false;
   deco.forEach((d,i)=>{const q=time*(.13+.03*i)+d.q,r=3+i*1.6,cx=[-1.6,1.9,-.6][i],cz=[-9,-13.5,-19][i],px=cx+Math.cos(q)*r*.75,pz=cz+Math.sin(q*1.3)*r*.5,vx=-Math.sin(q)*r*.75,vz=Math.cos(q*1.3)*1.3*r*.5;d.put(px,pz,Math.atan2(vz,-vx),d.len*(1.15+i*.25),L.shadow*(fight?0:.55),wh(px,pz),dt,.8)});
@@ -146,9 +146,8 @@ function hud(dt){const s=sim.st,on=S.playing&&!S.ov,cls=(id,c,v)=>set(id+c,!!v,q
   const t=Math.ceil(sim.time);set('tm',t,v=>{$('tm').textContent=`${v/60|0}:${String(v%60).padStart(2,'0')}`});cls('clock','low',t<=20);set('cn',sim.log.length,v=>$('cn').textContent=v);set('dn',Object.keys(sim.dex).length,v=>$('dn').textContent=v);
   const rd=on&&s==='ready'&&!sim.over;cls('cast','on',rd&&S.mode);cls('swing','on',rd&&!S.mode);cls('recall','on',on&&s==='wait'&&sim.t>1);cls('hit','on',on&&s==='bite');
   if(rd&&S.mode){const c=S.charge>=0?chargeV():0;$('pw').style.strokeDashoffset=389.6*(1-c);set('ct',S.charge<0?'ながく おす':c>.8?'とおく！':c>.4?'まんなか':'ちかく',v=>$('ct').textContent=v)}
-  const F=CFG.fight,fi=on&&s==='fight',T_=sim.tension;cls('gauge','on',fi);cls('gauge','red',fi&&T_>F.red);cls('ring','on',fi&&(S.first<=3||circle.idle>1.6&&!keyReel)&&!(sim.phase==='run'));
-  if(fi){$('gf').style.setProperty('--v',clamp(T_/1.18)*100+'%');set('gt',sim.phase==='run'||sim.phase==='warn'?(sim.phase==='warn'?'くるぞ…！':'あばれてる！ とめて！'):T_>F.red?'はやすぎ！ ゆっくり！':T_>F.yellow?'もうすこし ゆっくり':T_<.27?'ぐるぐる まこう':'いいかんじ',v=>$('gt').textContent=v);set('dm',Math.max(0,Math.round((sim.dist-F.land)*CFG.cast.show)),v=>$('dm').textContent=v);
-    const p=rig.reel.position.clone().project(cam);$('ring').style.left=(p.x*.5+.5)*W+'px';$('ring').style.top=(.5-p.y*.5)*H+'px';$('ring').style.transform=`scale(${(.31*H/(1.4*Math.tan(cam.fov*Math.PI/360))/232).toFixed(3)})`}
+  const F=CFG.fight,fi=on&&s==='fight',T_=sim.tension;cls('gauge','on',fi);cls('gauge','red',fi&&T_>F.red);cls('ring','on',fi&&circle.idle>(S.first<=3?.5:2.5)&&!keyReel&&!(sim.phase==='run'));
+  if(fi){$('gf').style.setProperty('--v',clamp(T_/1.18)*100+'%');set('gt',sim.phase==='run'||sim.phase==='warn'?(sim.phase==='warn'?'くるぞ…！':'あばれてる！ とめて！'):T_>F.red?'はやすぎ！ ゆっくり！':T_>F.yellow?'もうすこし ゆっくり':T_<.27?'ぐるぐる まこう':'いいかんじ',v=>$('gt').textContent=v);set('dm',Math.max(0,Math.round((sim.dist-F.land)*CFG.cast.show)),v=>$('dm').textContent=v);}
   if(s==='wait'&&on&&S.first<2&&msgT<=0&&sim.t>1.2&&sim.t<9)set('hint',sim.log.length+'w'+(sim.castDist*10|0),()=>msg('ウキが しずんだら タップ！',false,3))}
 let n=0;function render(){n++;if(S.skip)return; /* S.skip：テストで 絵をかかない */const sv=!!(caught&&caught.on||dexView);
   if(dexQ.length&&S.ov==='dex'&&!dexView){const f=dexQ.shift();thumbs[f.i]=thumbs[f.i]||show.thumb(f);fillThumbs()}

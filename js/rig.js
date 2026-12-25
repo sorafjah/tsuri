@@ -1,7 +1,7 @@
 // さお・リール・糸・ウキ・しぶき
-import * as T from './three.js?v=2026-12-24a';
-import {clamp,lerp,canvas,tex,rnd,blurDraw} from './tex.js?v=2026-12-24a';
-import {waveH} from './water.js?v=2026-12-24a';
+import * as T from './three.js?v=2026-12-25a';
+import {clamp,lerp,canvas,tex,rnd,blurDraw} from './tex.js?v=2026-12-25a';
+import {waveH} from './water.js?v=2026-12-25a';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),PI=Math.PI;
 export class Rig{
   constructor(scene,cam){this.scene=scene;this.cam=cam;this.pitch=0;this.pv=0;this.bend=0;this.low=1;this.len=2.5;this.N=22;this.M=8;this.tip=V();this.bob=V();this.crank=0;
@@ -23,14 +23,14 @@ export class Rig{
   // pitch:0=ふつうの かまえ、+ = うしろへ、- = まえへ。reelUp:1=リールを出す
   step(dt,o){const C=this.cam,k=clamp(dt*7);this.low+=((o.reelUp?0:1)-this.low)*clamp(dt*6);
     const a=(o.pitch-this.pitch)*(o.snap?420:130)-this.pv*(o.snap?20:17);this.pv+=a*dt;this.pitch+=this.pv*dt;this.bend+=(o.bend-this.bend)*clamp(dt*(o.bend>this.bend?12:7));
-    const asp=Math.min(1,C.aspect/.75),L=this.low,bx=lerp(.05,.2*asp+.04,L),by=lerp(-.47,-.6,L)*(C.fov<50?.84:1),bz=-.78;const p=V(bx,by,bz),el=.72+this.pitch,lean=lerp(.1,.02,L)+(o.lean||0);
+    const asp=Math.min(1,C.aspect/.75),L=this.low,bx=C.aspect>1?.3:.2*asp+.04,by=lerp(-.47,-.6,L)*(C.fov<50?.84:1),bz=-.78;const p=V(bx,by,bz),el=.72+this.pitch,lean=lerp(.06,.02,L)+(o.lean||0);
     let d=V(lean,Math.sin(el),-Math.cos(el)).normalize();const M=C.matrixWorld,X=V();p.applyMatrix4(M);d.transformDirection(M);
     const pull=o.to?X.copy(o.to).sub(p).normalize().clone():V(0,-1,0),G=this.rod.geometry,P=G.attributes.position,Q=G.attributes.normal,st=this.len/this.N,U=V(),W=V(),up=V(0,1,0);const pts=[];
     const sh=o.shake||0,base=d.clone();for(let i=0;i<=this.N;i++){const t=i/this.N;pts.push(p.clone());const b=this.bend*Math.pow(t,1.7)*1.05+sh*Math.sin(o.t*47)*t*t;d.copy(base).lerp(pull,clamp(b,-.3,.93)).normalize();p.addScaledVector(d,st);
       const r=lerp(.0155,.0028,Math.pow(t,.8))*(t<.19?1.45:1);U.crossVectors(d,up).normalize();W.crossVectors(U,d);const q=pts[i];for(let j=0;j<=this.M;j++){const an=j/this.M*2*PI,c=Math.cos(an),s=Math.sin(an),k=i*(this.M+1)+j,nx=U.x*c+W.x*s,ny=U.y*c+W.y*s,nz=U.z*c+W.z*s;P.setXYZ(k,q.x+nx*r,q.y+ny*r,q.z+nz*r);Q.setXYZ(k,nx,ny,nz)}}
     P.needsUpdate=Q.needsUpdate=true;this.tip.copy(pts[this.N]);for(const g of this.guides){const f=g.t*this.N,i=Math.min(this.N-1,f|0);g.position.lerpVectors(pts[i],pts[i+1],f-i);X.subVectors(pts[i+1],pts[i]);g.quaternion.setFromUnitVectors(V(0,0,1),X.normalize());g.position.y-=.008}
     // リール
-    const rv=1-L;this.reel.visible=this.rod.visible&&rv>.02;const fy=Math.tan(C.fov*PI/360)/.5543;X.set(.035,lerp(-.62,.1-.362*fy+(1-fy)*.02,rv),-.7).applyMatrix4(M);this.reel.position.copy(X);this.reel.quaternion.copy(C.quaternion);this.reel.rotateX(-.22);this.arm.rotation.z=-this.crank;this.spool.rotation.z=-this.crank*1.7}
+    const rv=1-L;this.reel.visible=this.rod.visible&&rv>.02;const hh=.7*Math.tan(C.fov*PI/360),rs=C.aspect>1?.62:.52;this.reel.scale.setScalar(rs);X.set(Math.min(hh*C.aspect-.18*rs,.34),lerp(-.62,-hh+.135*rs,rv),-.7).applyMatrix4(M);this.reel.position.copy(X);this.reel.quaternion.copy(C.quaternion);this.reel.rotateX(-.22);this.arm.rotation.z=-this.crank;this.spool.rotation.z=-this.crank*1.7}
   // 糸：tip から to へ。sag=たるみ
   drawLine(to,sag,col,vis=1,wd=1){const P=this.line.geometry.attributes.position,a=this.tip,c=this.cam.position,p=V(),q=V(),e=V(),s=V();for(let i=0;i<=this.LN;i++){const f=u=>{q.lerpVectors(a,to,u);q.y-=sag*4*u*(1-u);if(q.y<.02&&to.y>-.3)q.y=Math.max(q.y,.02);return q};const t=i/this.LN;p.copy(f(t));s.copy(f(Math.min(1,t+.02))).sub(f(Math.max(0,t-.02)));e.subVectors(p,c);const D=e.length();s.cross(e).normalize().multiplyScalar(D*.00105*wd);P.setXYZ(i*2,p.x+s.x,p.y+s.y,p.z+s.z);P.setXYZ(i*2+1,p.x-s.x,p.y-s.y,p.z-s.z)}P.needsUpdate=true;this.line.material.color.set(col);this.line.visible=vis&&this.rod.visible}
 }

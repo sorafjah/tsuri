@@ -1,6 +1,6 @@
 // 魚のモデル。体は断面をつないだ形、もようはキャンバスで描く。頭が -x、しっぽが +x、全長およそ1
-import * as T from './three.js?v=2026-12-24a';
-import {rnd,clamp,lerp,smooth,canvas,tex,blurDraw as blur} from './tex.js?v=2026-12-24a';
+import * as T from './three.js?v=2026-12-25a';
+import {rnd,clamp,lerp,smooth,canvas,tex,blurDraw as blur} from './tex.js?v=2026-12-25a';
 const PI=Math.PI,V=(x,y,z)=>new T.Vector3(x,y,z);
 const cr=(a,b,c,d,t)=>.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
 function curve(P){return s=>{let i=0;while(i<P.length-2&&s>P[i+1][0])i++;const p1=P[i],p2=P[i+1],p0=P[i-1]||p1,p3=P[i+2]||p2,t=clamp((s-p1[0])/(p2[0]-p1[0]));return p1.map((v,k)=>k?Math.max(.0008,cr(p0[k],v,p2[k],p3[k],t)):s)}}

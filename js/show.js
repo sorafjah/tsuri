@@ -1,6 +1,6 @@
 // 釣れた魚・図鑑を 大きく見せる 別の舞台
-import * as T from './three.js?v=2026-12-24a';
-import {makeFish} from './fish.js?v=2026-12-24a';
+import * as T from './three.js?v=2026-12-25a';
+import {makeFish} from './fish.js?v=2026-12-25a';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 export class Show{
   constructor(R){this.R=R;const S=this.S=new T.Scene(),E=new T.Scene();E.background=new T.Color('#a8c8e0');const pl=(c,p,s,i)=>{const m=new T.Mesh(new T.BoxGeometry(...s),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i)}));m.position.set(...p);E.add(m)};pl('#fff',[0,6,2],[7,.1,5],5);pl('#6a7a5a',[0,-5,0],[20,.1,20],1);pl('#fff',[-6,2,4],[.1,4,3],3);

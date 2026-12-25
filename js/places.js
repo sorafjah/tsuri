@@ -1,6 +1,6 @@
 // 池・川・海の景色
-import * as T from './three.js?v=2026-12-24a';
-import {rnd,clamp,lerp,smooth,canvas,tex,noise,fbm} from './tex.js?v=2026-12-24a';
+import * as T from './three.js?v=2026-12-25a';
+import {rnd,clamp,lerp,smooth,canvas,tex,noise,fbm} from './tex.js?v=2026-12-25a';
 const V=(x,y,z)=>new T.Vector3(x,y,z),PI=Math.PI,O=new T.Object3D();
 const inst=(g,m,L,col)=>{const I=new T.InstancedMesh(g,m,L.length),c=new T.Color();L.forEach((l,i)=>{O.position.set(l[0],l[1],l[2]);O.rotation.set(l[5]||0,l[4]||0,l[6]||0);const s=l[3];Array.isArray(s)?O.scale.set(...s):O.scale.setScalar(s);O.updateMatrix();I.setMatrixAt(i,O.matrix);if(col){I.setColorAt(i,c.set(col(l,i)))}});I.frustumCulled=false;return I};
 // 葉っぱの束を まるく ならべた 木
