@@ -1,6 +1,6 @@
 // 空・雲と、絵のような水。うつりこみは かかず、色の だんと 光のあみ・白いすじ・輪のもようで 見せる（軽い）
-import * as T from './three.js?v=2026-12-29a';
-import {noise,fbm,canvas,tex,rnd} from './tex.js?v=2026-12-29a';
+import * as T from './three.js?v=2026-12-29b';
+import {noise,fbm,canvas,tex,rnd} from './tex.js?v=2026-12-29b';
 const V=(x,y,z)=>new T.Vector3(x,y,z),C=c=>new T.Color(c);
 export const waveH=(A,x,z,t)=>A*(Math.sin(x*.32+t*1.05)+.7*Math.sin(z*.55-t*1.35+x*.21)+.35*Math.sin(x*.9+z*.7+t*2.1))/2.05;
 const dataTex=(d,n)=>{const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t};

@@ -1,5 +1,5 @@
 // 調整値はここにまとめる
-export const VERSION='2026-12-29a';
+export const VERSION='2026-12-29b';
 export const CFG={
   round:180,                       // 1回の長さ（秒）
   cast:{min:5,max:19,fly:.75,flyK:.55,charge:1.15,show:1.6}, // 飛ぶ距離（m）、ためる時間（秒）、表示する距離の倍率

@@ -1,15 +1,15 @@
-import * as T from './three.js?v=2026-12-29a';
-import {CFG,VERSION} from './cfg.js?v=2026-12-29a';
-import {FISH,PLACES} from './species.js?v=2026-12-29a';
-import {Sim} from './sim.js?v=2026-12-29a';
-import {Circle,Swing} from './input.js?v=2026-12-29a';
-import {makeSky,makeWater,waveH} from './water.js?v=2026-12-29a';
-import {World,LOOK} from './places.js?v=2026-12-29a';
-import {Rig,Splash,Shadow,Net} from './rig.js?v=2026-12-29a';
-import {Show} from './show.js?v=2026-12-29a';
-import {makeFish} from './fish.js?v=2026-12-29a';
-import {clamp,lerp,smooth} from './tex.js?v=2026-12-29a';
-import * as Au from './audio.js?v=2026-12-29a';
+import * as T from './three.js?v=2026-12-29b';
+import {CFG,VERSION} from './cfg.js?v=2026-12-29b';
+import {FISH,PLACES} from './species.js?v=2026-12-29b';
+import {Sim} from './sim.js?v=2026-12-29b';
+import {Circle,Swing} from './input.js?v=2026-12-29b';
+import {makeSky,makeWater,waveH} from './water.js?v=2026-12-29b';
+import {World,LOOK} from './places.js?v=2026-12-29b';
+import {Rig,Splash,Shadow,Net} from './rig.js?v=2026-12-29b';
+import {Show} from './show.js?v=2026-12-29b';
+import {makeFish} from './fish.js?v=2026-12-29b';
+import {clamp,lerp,smooth} from './tex.js?v=2026-12-29b';
+import * as Au from './audio.js?v=2026-12-29b';
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=new URLSearchParams(location.search);
 // ---- 画面 ----
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true,powerPreference:'high-performance'});R.setClearColor('#000',0);
@@ -45,7 +45,7 @@ document.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',()=>
 tap('quit',()=>{sim.over=true;finish(true)});tap('again',()=>{begin();open(null)});tap('home',()=>{S.playing=false;$('hud').hidden=true;open('title')});tap('eDex',()=>{S.back='end';open('dex')});
 $('toBtn').addEventListener('click',e=>{e.stopPropagation();setMode(1)});$('recall').addEventListener('click',()=>{if(canAct())sim.recall()});
 function begin(){S.playing=true;S.back=null;dropFish();sim.begin(S.place,!!S.free);world.set(S.place);$('hud').hidden=false;$('clock').hidden=!!S.free;Au.ambient(S.place);swing.reset()}
-function finish(q){S.playing=false;net.G.visible=false;$('hud').hidden=true;$('catch').hidden=true;caught=null;show.clear();dropFish();Au.play('end');$('eT').textContent=q?'おつかれさま！':'じかんに なったよ！';$('eN').textContent=sim.log.length;$('eD').textContent=Object.keys(sim.dex).length;const best={};for(const l of sim.log)if(!best[l.i]||best[l.i].cm<l.cm)best[l.i]={...l,n:(best[l.i]?.n||0)};sim.log.forEach(l=>best[l.i].n=(best[l.i].n||0)+1);
+function finish(q){S.playing=false;net.G.visible=net.A.visible=false;$('hud').hidden=true;$('catch').hidden=true;caught=null;show.clear();dropFish();Au.play('end');$('eT').textContent=q?'おつかれさま！':'じかんに なったよ！';$('eN').textContent=sim.log.length;$('eD').textContent=Object.keys(sim.dex).length;const best={};for(const l of sim.log)if(!best[l.i]||best[l.i].cm<l.cm)best[l.i]={...l,n:(best[l.i]?.n||0)};sim.log.forEach(l=>best[l.i].n=(best[l.i].n||0)+1);
   $('eL').innerHTML=Object.values(best).map(l=>`<div><img src="${thumbs[l.i]?.c||''}" alt="">${FISH[l.i].n}<br>${fmt(l.cm)}cm${l.n>1?' ×'+l.n:''}</div>`).join('');S.back='end';open('end')}
 const fmt=c=>c>=100?Math.round(c):c.toFixed(1);
 // ---- 端末の ふり ----
@@ -85,7 +85,7 @@ $('cB').addEventListener('click',()=>{Au.resume();Au.play('tap');dexView?closeDe
 function dropFish(){if(fishM&&fishM.parent===scene)fishM.userData.dispose();fishM=null;fishFor=null}
 const FRONT={button:1,cushion:1,star:1,heart:1,kinoko:1,pudding:1,parasol:1,rocket:1,moon:1}; // 顔が 正面の いきもの（いつも こちらを むく）
 const ONE={pebble:1,lantern:1,balloon:1,dango:1,macaron:1}; // 顔が 片がわだけの いきもの（右むきのときは 左右を ひっくり返す）
-function prepFish(f){dropFish();fishM=makeFish(f.k);fishM.updateMatrixWorld(true);{const b=new T.Box3().setFromObject(fishM);fishM.userData.lift=Math.max(0,-b.min.y-.12);fishM.userData.mx=b.min.x+.05}fishFor=f;fishM.visible=false;scene.add(fishM);S.compile=1}
+function prepFish(f){dropFish();fishM=makeFish(f.k);fishM.updateMatrixWorld(true);{const b=new T.Box3().setFromObject(fishM);fishM.userData.dip=-(b.min.y+(b.max.y-b.min.y)*.6)*.95;/* 体の 半分より 下は 水の中 */fishM.userData.mx=b.min.x+.05}fishFor=f;fishM.visible=false;scene.add(fishM);S.compile=1}
 function closeCatch(b){if(!caught||caught.t<CT+(b?.28:.78))return;caught=null;$('catch').hidden=true;show.clear();fishM=null;fishFor=null;sim.closeShow();swing.reset();swing.cool=performance.now()/1000+.6;circle.reset()}
 // ---- できごと ----
 function events(){for(const e of sim.ev.splice(0)){const x=sim.x,z=zOf(sim.dist);switch(e.t){
@@ -132,20 +132,20 @@ function step(dt){time+=dt;const run=S.playing&&!S.ov&&!S.rot,st=sim.st;
   if(f&&(inSea||fight)){const cm=f.cm,D2=Math.abs(zOf(f.z)),len=clamp(cm/100*1.6+.8,1,3)*(1+D2*.026),fx=f.x,fz=zOf(f.z);let h;
     if(!fight){const dx=x-fx,dz=z-fz,l=Math.hypot(dx,dz);h=l>.15?Math.atan2(dz,-dx):f.h}else if(ph==='run')h=Math.atan2(-.35,-(sim.vx||.1))+Math.sin(time*9)*.35;else {const sd=Math.sin(time*.55)>=0?1:-1;h=Math.atan2(.45,sd)+Math.sin(time*2.4)*.28};
     f.h+=Math.atan2(Math.sin(h-f.h),Math.cos(h-f.h))*Math.min(1,dt*5);sh=L.shadow*(fight?.7:smooth(0,.9,sim.wt));shade.kind(f.f.sh).put(fx-(fight?0:-Math.cos(f.h)*len*.62),fz-(fight?0:Math.sin(f.h)*len*.62),f.h,len,sh,wh(fx,fz),dt,fight?2.4:1);
-    if(fishM&&fight){const lift=fishM.userData.lift*len;let y=.045*len+lift+Math.sin(time*3.1)*.02*len,rz=0;if(S.jump>=0&&S.jump<.85&&(ph==='run'||S.jump>0)){S.jump+=dt;const u=S.jump/.85;y=lift+Math.sin(u*3.14)*(.55+len*.42)-.12;rz=(.8-1.6*u);spl.drip(V(fx,Math.max(.1,y),fz),2);if(u>=1){S.jump=-1;spl.burst(fx,fz,1.7,56);water.ripple(fx,fz,1.7);Au.play('splash',1.2)}}else if(ph==='run')y=.07*len+lift+Math.sin(time*13)*.06*len;fishM.visible=true;const fl=ONE[f.f.k]&&Math.cos(f.h)<0?-1:1;fishM.scale.set(len*.95*fl,len*.95,len*.95);fishM.position.set(fx,y+wh(fx,fz),fz);fishM.rotation.set(0,FRONT[f.f.k]?Math.sin(f.h)*.6:fl<0?f.h-Math.PI:f.h,0);fishM.rotateZ(-rz*fl);fishM.userData.swim(dt*(ph==='run'?26:11),ph==='run'?1.9:1.1);end.set((f.f.up?0:fishM.userData.mx)*fl,f.f.up?.3:0,0).applyQuaternion(fishM.quaternion).multiplyScalar(len*.95).add(fishM.position);
+    if(fishM&&fight){const dip=fishM.userData.dip*len,wl=wh(fx,fz);let y=dip+Math.sin(time*3.1)*.018*len,rz=0;if(S.jump>=0&&S.jump<.85&&(ph==='run'||S.jump>0)){S.jump+=dt;const u=S.jump/.85;y=dip+Math.sin(u*3.14)*(.55+len*.42-dip);rz=(.8-1.6*u);spl.drip(V(fx,Math.max(.1,y),fz),2);if(u>=1){S.jump=-1;spl.burst(fx,fz,1.7,56);water.ripple(fx,fz,1.7);Au.play('splash',1.2)}}else if(ph==='run')y=dip+.05*len+Math.sin(time*13)*.06*len;fishM.userData.water(wl,L.water.mid);fishM.visible=true;const fl=ONE[f.f.k]&&Math.cos(f.h)<0?-1:1;fishM.scale.set(len*.95*fl,len*.95,len*.95);fishM.position.set(fx,y+wh(fx,fz),fz);fishM.rotation.set(0,FRONT[f.f.k]?Math.sin(f.h)*.6:fl<0?f.h-Math.PI:f.h,0);fishM.rotateZ(-rz*fl);fishM.userData.swim(dt*(ph==='run'?26:11),ph==='run'?1.9:1.1);end.set((f.f.up?0:fishM.userData.mx)*fl,f.f.up?.3:0,0).applyQuaternion(fishM.quaternion).multiplyScalar(len*.95).add(fishM.position);end.y=Math.max(end.y,wl+.03);
       if(Math.random()<dt*(ph==='run'?11:2.2)){spl.burst(fx,fz,ph==='run'?1.05:.5,ph==='run'?13:5);water.ripple(fx,fz,ph==='run'?1:.5)}}}
   if(!sh)shade.m.visible=false;
   shade.u.c.value.set(L.shC);deco.forEach((d,i)=>{d.u.c.value.set(L.shC);const q=time*(.13+.03*i)+d.q,r=3+i*1.6,cx=[-1.6,1.9,-.6][i],cz=[-9,-13.5,-19][i],px=cx+Math.cos(q)*r*.75,pz=cz+Math.sin(q*1.3)*r*.5,vx=-Math.sin(q)*r*.75,vz=Math.cos(q*1.3)*1.3*r*.5;d.put(px,pz,Math.atan2(vz,-vx),d.len*(1.15+i*.25),L.shadow*(fight?0:.55),wh(px,pz),dt,.8)});
   // 釣りあげ：水から とびだす → あみに ぽすっ → もちあげて 大きく見せる（CT=おわる時間）
-  net.G.visible=!!(caught&&!caught.on);
+  net.G.visible=net.A.visible=!!(caught&&!caught.on);
   if(caught){caught.t+=dt;const t=caught.t;if(!caught.on&&fishM){const g=caught.f,len=clamp(g.s[1]/100*1.5+.4,.5,2.6)*.6;let r=caught.r;if(!r){fishM.rotation.set(0,0,0);fishM.scale.setScalar(1);fishM.position.set(0,0,0);fishM.updateMatrixWorld(true);const b=new T.Box3().setFromObject(fishM),q=b.getSize(V());caught.c=b.getCenter(V());caught.h=q.y;r=caught.r=clamp(Math.max(q.x,q.z)*len*.6,.36,1.05)}
       const Z=-(1.75+r*1.15),half=-Z*Math.tan(cam.fov*Math.PI/360),cy=cam.position.y+Z*Math.tan(.158)*1; /* 画面の まん中の高さ */
-      const a=clamp((t-.06)/.42),rise=1+1.9*Math.pow(a-1,3)+.9*Math.pow(a-1,2),li=smooth(.86,CT,t),ny=cy-half*.2+r*.12+li*half*.2,N=net.G;N.scale.setScalar(r);N.position.set(-(1-rise)*r*1.3+.0,lerp(cy-half*2.2,ny,rise)+Math.sin(t*9)*.012,Z+li*.25);N.rotation.set(.42+.1*Math.sin(t*5)*li,.0,.05*Math.sin(t*7)*(t>.6?1:0));net.step(dt);
-      fishM.visible=true;fishM.scale.setScalar(len);const u=clamp(t/DROP),sink=r*(.5+.22*(net.y-1)*3)-caught.h*len*.12;const p=fishM.position;
+      const a=clamp((t-.06)/.42),rise=1+1.9*Math.pow(a-1,3)+.9*Math.pow(a-1,2),li=smooth(.86,CT,t),ny=cy-half*.2+r*.12+li*half*.2,N=net.G;N.scale.setScalar(r);N.position.set(-(1-rise)*r*1.3+.0,lerp(cy-half*2.2,ny,rise)+Math.sin(t*9)*.012,Z+li*.25);N.rotation.set(.42+.1*Math.sin(t*5)*li,.0,.05*Math.sin(t*7)*(t>.6?1:0));net.step(dt);{const wide=cam.aspect>1,at=(nx,ny,z)=>{const d=V(nx,ny,.5).unproject(cam).sub(cam.position);return d.multiplyScalar((z-cam.position.z)/d.z).add(cam.position)},off=(1-rise)*1.1,hz=Z+r*1.15+.12;net.arm(at(wide?-.34:-.56,-.66+li*.08-off,hz),at(wide?-.72:-1.15,-1.7-off,hz+.1),r,half*.085/.075*(wide?.9:.85))}
+      fishM.visible=true;fishM.userData.water(.62,null,0);/* 桟橋や水に かくれないように */fishM.scale.setScalar(len);const u=clamp(t/DROP),sink=r*(.5+.22*(net.y-1)*3)-caught.h*len*.12;const p=fishM.position;
       if(u<1){const e=u*u*(3-2*u)*.6+u*.4;p.set(lerp(caught.from.x,N.position.x,e),lerp(-.2,ny-sink,e)+Math.sin(Math.pow(u,.9)*3.14)*(half*.72+.25),lerp(caught.from.z,N.position.z,e));fishM.rotation.set(0,.3+(1-u)*2,(1-u)*(1-u)*-6.283*1);if(u<.5)spl.drip(p,3)}
       else{if(!caught.in){caught.in=1;net.hit(4.2+len*1.4);Au.play('net');msg('ナイスキャッチ！',true,.75);buzz(30);spl.drip(V(p.x,ny,p.z+r*.5),14)}const w=Math.max(0,1-(t-DROP)*1.5);p.set(N.position.x+Math.sin(t*17)*.03*r*w,ny-sink-(1-net.y)*-r*.55,N.position.z);fishM.rotation.set(.1,.3,Math.sin(t*15)*.16*w)}
       p.sub(V().copy(caught.c).multiplyScalar(len).applyEuler(fishM.rotation));fishM.userData.swim(dt*(u<1?24:15),u<1?1.8:1.3);if(t>DROP)fishM.userData.happy(1);end.copy(rig.tip);sag=0;
-      if(t>=CT){caught.on=true;N.visible=false;const F=$('flash');F.classList.remove('on');void F.offsetWidth;F.classList.add('on');scene.remove(fishM);fishM.userData.happy(0);show.set(g,fishM);thumbs[g.i]=thumbs[g.i]||show.thumb(g,fishM);$('msg').classList.remove('on');msgT=0;card(g,caught.cm,caught.isNew?(g.nushi?'ぬしを つりあげた！':'はじめて！'):caught.best?'しんきろく！':'',caught.isNew?'':'b');$('cB').textContent='つづける';Au.play(g.nushi?'nushi':'catch');if(caught.isNew)setTimeout(()=>Au.play('isnew'),g.nushi?1500:1150)}}
+      if(t>=CT){caught.on=true;N.visible=net.A.visible=false;const F=$('flash');F.classList.remove('on');void F.offsetWidth;F.classList.add('on');scene.remove(fishM);fishM.userData.water(-99);fishM.userData.happy(0);show.set(g,fishM);thumbs[g.i]=thumbs[g.i]||show.thumb(g,fishM);$('msg').classList.remove('on');msgT=0;card(g,caught.cm,caught.isNew?(g.nushi?'ぬしを つりあげた！':'はじめて！'):caught.best?'しんきろく！':'',caught.isNew?'':'b');$('cB').textContent='つづける';Au.play(g.nushi?'nushi':'catch');if(caught.isNew)setTimeout(()=>Au.play('isnew'),g.nushi?1500:1150)}}
     if(caught&&caught.on){const k=clamp((caught.t-CT-.08)/.7);$('cS').firstElementChild.textContent=fmt(caught.cm*(1-Math.pow(1-k,3)))}}
   if(fight){const t=sim.tension;col=t>CFG.fight.red?'#ff4a5e':t>CFG.fight.yellow?'#ffd21f':'#ffffff'}
   rig.drawLine(end,sag,col,!caught,fight?1.5+sim.tension*.7:1.1);spl.step(dt);hud(dt)}

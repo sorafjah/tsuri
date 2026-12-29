@@ -1,8 +1,8 @@
 // はなの いけ・にじの かわ・くもの うみ の 景色（どれも 架空の 場所）
-import * as T from './three.js?v=2026-12-29a';
-import {rnd,clamp,lerp,smooth,canvas,tex,noise} from './tex.js?v=2026-12-29a';
-import {toon,setLight} from './anime.js?v=2026-12-29a';
-import {Bag,many,mat4} from './kit.js?v=2026-12-29a';
+import * as T from './three.js?v=2026-12-29b';
+import {rnd,clamp,lerp,smooth,canvas,tex,noise} from './tex.js?v=2026-12-29b';
+import {toon,setLight} from './anime.js?v=2026-12-29b';
+import {Bag,many,mat4} from './kit.js?v=2026-12-29b';
 const V=(x,y,z)=>new T.Vector3(x,y,z),PI=Math.PI,C=c=>new T.Color(c);
 const lane=(x,z,m=.27)=>Math.abs(x)<Math.max(1.3,-z*m); // 糸の通り道は あけておく
 // 岸：高さで 色が かわる（下=すな、上=くさ。さかい目は もこもこ）

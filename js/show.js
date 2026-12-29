@@ -1,7 +1,7 @@
 // 釣れたいきもの・図鑑を 大きく見せる 別の舞台
-import * as T from './three.js?v=2026-12-29a';
-import {makeFish} from './fish.js?v=2026-12-29a';
-import {setLight} from './anime.js?v=2026-12-29a';
+import * as T from './three.js?v=2026-12-29b';
+import {makeFish} from './fish.js?v=2026-12-29b';
+import {setLight} from './anime.js?v=2026-12-29b';
 const light=()=>setLight({sun:[-.5,.8,.62],sh:'#aaa6ee',li:'#ffffff'});
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 export class Show{

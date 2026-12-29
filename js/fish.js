@@ -1,7 +1,7 @@
 // 釣れる いきもの 30しゅるい。すべて オリジナル。頭が -x、しっぽが +x、全長およそ1
-import * as T from './three.js?v=2026-12-29a';
-import {rnd,clamp,lerp,smooth,canvas,tex} from './tex.js?v=2026-12-29a';
-import {toon,ink,weld,inkGeo} from './anime.js?v=2026-12-29a';
+import * as T from './three.js?v=2026-12-29b';
+import {rnd,clamp,lerp,smooth,canvas,tex} from './tex.js?v=2026-12-29b';
+import {toon,ink,weld,inkGeo} from './anime.js?v=2026-12-29b';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),INK='#2b2350';
 const at=(x,y,z,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),V(sx,sy,sz));
 const cr=(a,b,c,d,t)=>.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
@@ -17,7 +17,7 @@ const eyeC={};function eyeTex(c1,c2,kind=''){const k=c1+c2+kind;return eyeC[k]=e
 function domeGeo(){const g=new T.SphereGeometry(1,20,10,0,2*PI,0,PI/2);g.rotateX(PI/2);const p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,(.5+p.getX(i)*.48)*.5,.5+p.getY(i)*.48);return g}
 const mergeUV=L=>{let n=0,m=0;L.forEach(g=>{n+=g.attributes.position.count;m+=g.index.count});const o=new T.BufferGeometry(),A={position:new Float32Array(n*3),normal:new Float32Array(n*3),uv:new Float32Array(n*2)},I=new Uint32Array(m);let a=0,b=0;for(const g of L){for(const k in A)A[k].set(g.attributes[k].array,a*(k==='uv'?2:3));for(let i=0;i<g.index.count;i++)I[b+i]=g.index.array[i]+a;a+=g.attributes.position.count;b+=g.index.count;g.dispose()}for(const k in A)o.setAttribute(k,new T.BufferAttribute(A[k],k==='uv'?2:3));o.setIndex(new T.BufferAttribute(I,1));return o};
 class Kit{
-  constructor(){this.g=new T.Group();this.U={uT:{value:0},uA:{value:.05},uF:{value:5},uY:{value:0}};this.L=[];this.G=[];this.E=[];this.dis=[];this.spin=[]}
+  constructor(){this.g=new T.Group();this.U={uT:{value:0},uA:{value:.05},uF:{value:5},uY:{value:0},wl:{value:-99},wc:{value:new T.Color('#3fc8e0')},wa:{value:1}};this.L=[];this.G=[];this.E=[];this.dis=[];this.spin=[]}
   add(g,c,M){if(M)g.applyMatrix4(M);this.L.push({g,c});return this}
   glow(g,c,M){if(M)g.applyMatrix4(M);this.G.push({g,c})}
   ball(x,y,z,r,c,o={}){const[a,b,d]=Array.isArray(r)?r:[r,r,r];this.add(new T.SphereGeometry(1,o.n||26,o.m||18),c,at(x,y,z,o.rx||0,o.ry||0,o.rz||0,a,b,d));return this}
@@ -133,6 +133,6 @@ cloud(K){K.U.uA.value=.018;const W='#ffffff',S='#e4ecff';const b={x:-.2,y:.0,z:0
   K.torus(-.3,.235,0,.07,.02,'#ffd23c',PI/2,.25,0);for(let i=0;i<5;i++){const a=i/5*2*PI;K.cone(-.3+Math.cos(a)*.07,.285,Math.sin(a)*.07,.024,.085,'#ffd23c',0,0,0,8);K.ball(-.3+Math.cos(a)*.07,.33,Math.sin(a)*.07,.016,'#ff6fa0',{n:8,m:6})}for(const[x,y,z]of[[-.52,-.2,.1],[.35,-.17,.1],[.3,-.19,-.12]]){K.ball(x,y,z,[.024,.036,.024],'#7fd0ff',{n:12,m:8})}},
 };
 // 作った いきもの。swim(時間の進み, 強さ)で およぐ、happy(v)で にっこり
-export function makeFish(k){const K=new Kit();B[k](K);const g=K.build(),a0=K.U.uA.value,sp=[];
+export function makeFish(k){const K=new Kit();B[k](K);const g=K.build();g.updateMatrixWorld(true);const BB=new T.Box3().setFromObject(g),a0=K.U.uA.value,sp=[];
   if(K.spin.length)for(const[c,ax,as,R]of K.spin){const h=new T.Group();h.position.copy(c);const L=as.map(a=>{const q=new T.BoxGeometry(R*2*(as.length>2?.5:1),.018,.055);if(as.length>2)q.translate(R*.5,0,0);if(ax[2])q.rotateX(PI/2),q.rotateZ(a);else q.rotateY(a);return{g:q,c:as.length>2?'#ffffff':'#ffd62e'}});const G=weld(L),m=toon({vc:1}),n=ink({w:.007});h.add(new T.Mesh(G,m),new T.Mesh(inkGeo(G),n));K.dis.push(G,m,n);g.add(h);sp.push([h,ax])}
-  let t=0,nx=1.5,hp=0;const E=K.eyeM&&K.eyeM.uniforms.off.value;g.userData={k,swim(d,p=1){K.U.uT.value+=d;K.U.uA.value=a0*p;t+=d/8;for(const[h,ax]of sp)ax[2]?h.rotation.z+=d*1.6:h.rotation.y+=d*1.6;if(E){if(t>nx+.09)nx=t+1.4+Math.random()*2.6;E.x=(hp||t>nx)&&K.ec[2]!=='sleep'||K.ec[2]==='sleep'?.5:0}},happy(v){hp=v},open(){nx=t+1;if(E&&K.ec[2]!=='sleep')E.x=0},dispose(){K.dis.forEach(d=>d.dispose());g.removeFromParent()}};g.userData.swim(0);return g}
+  let t=0,nx=1.5,hp=0;const E=K.eyeM&&K.eyeM.uniforms.off.value;g.userData={k,water(y,c,a=1){K.U.wl.value=y;K.U.wa.value=a;if(c)K.U.wc.value.set(c)},swim(d,p=1){K.U.uT.value+=d;K.U.uA.value=a0*p;t+=d/8;for(const[h,ax]of sp)ax[2]?h.rotation.z+=d*1.6:h.rotation.y+=d*1.6;if(E){if(t>nx+.09)nx=t+1.4+Math.random()*2.6;E.x=(hp||t>nx)&&K.ec[2]!=='sleep'||K.ec[2]==='sleep'?.5:0}},happy(v){hp=v},open(){nx=t+1;if(E&&K.ec[2]!=='sleep')E.x=0},dispose(){K.dis.forEach(d=>d.dispose());g.removeFromParent()}};g.userData.swim(0);return g}

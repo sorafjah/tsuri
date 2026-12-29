@@ -1,14 +1,15 @@
 // アニメ調の材質：影は2だん、ふちに光、くっきりした つや。光の計算を軽くしてあるので 端末にもやさしい
-import * as T from './three.js?v=2026-12-29a';
-import {canvas,tex} from './tex.js?v=2026-12-29a';
+import * as T from './three.js?v=2026-12-29b';
+import {canvas,tex} from './tex.js?v=2026-12-29b';
 const C=c=>new T.Color(c);
 // 光と霧は みんなで 共有する
 export const LIGHT={sun:{value:new T.Vector3(.4,.8,.5).normalize()},shC:{value:C('#8f8fd8')},liC:{value:C('#ffffff')},fogC:{value:C('#cfeaff')},fogD:{value:0},time:{value:0}};
 export function setLight(o){LIGHT.sun.value.set(...o.sun).normalize();LIGHT.shC.value.set(o.sh);LIGHT.liC.value.set(o.li||'#fff');LIGHT.fogC.value.set(o.fog||'#fff');LIGHT.fogD.value=o.fogD||0}
+const WL=`uniform float wl;vec4 under(vec4 w){float L=wl+.07;if(w.y<L){float s=(cameraPosition.y-L)/(cameraPosition.y-w.y);w.xyz=cameraPosition+(w.xyz-cameraPosition)*mix(s,1.,.02);}return w;}`;
 const BEND=`uniform float uT,uA,uF,uY;vec3 bend(vec3 p){float k=smoothstep(-.35,.75,p.x);p.z+=sin(p.x*uF-uT)*uA*(.12+k*k*1.1);p.y+=sin(p.x*uF*.8-uT*.6+1.)*uY*(.35+k);return p;}`;
 export function toon(o={}){const d={};if(o.bend)d.BEND='';if(o.map)d.MAP='';if(o.cut)d.CUT='';if(o.glow)d.GLOW='';if(o.sway)d.SWAY='';
   const u={...LIGHT,col:{value:C(o.color||'#fff')},map:{value:o.map||null},off:{value:new T.Vector2()},glo:{value:o.glow||0},gls:{value:o.gloss??.0},rim:{value:o.rim??.3},...(o.bend||{})};
-  const m=new T.ShaderMaterial({uniforms:u,defines:d,vertexColors:!!o.vc,side:o.side||T.FrontSide,transparent:!!o.alpha,vertexShader:`${o.bend?BEND:''}
+  const m=new T.ShaderMaterial({uniforms:u,defines:d,vertexColors:!!o.vc,side:o.side||T.FrontSide,transparent:!!o.alpha,vertexShader:`${o.bend?BEND+WL:''}
   uniform float time;varying vec3 vN,vW,vC;varying vec2 vU;
   void main(){vec3 p=position,n=normal;vU=uv;vC=vec3(1.);
   #ifdef USE_COLOR
@@ -28,8 +29,12 @@ export function toon(o={}){const d={};if(o.bend)d.BEND='';if(o.map)d.MAP='';if(o
   #ifdef SWAY
     w.x+=sin(time*1.3+w.x*.35+w.z*.2)*.035*max(0.,p.y);
   #endif
-    vN=n;vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`uniform vec3 sun,shC,liC,fogC,col;uniform float fogD,glo,gls,rim;uniform sampler2D map;uniform vec2 off;varying vec3 vN,vW,vC;varying vec2 vU;
+    vN=n;vW=w.xyz;
+  #ifdef BEND
+    w=under(w);
+  #endif
+    gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`${o.bend?'uniform float wl,wa;uniform vec3 wc;':''}uniform vec3 sun,shC,liC,fogC,col;uniform float fogD,glo,gls,rim;uniform sampler2D map;uniform vec2 off;varying vec3 vN,vW,vC;varying vec2 vU;
   void main(){vec3 b=col*vC;
   #ifdef MAP
     vec4 t=texture2D(map,vU+off);
@@ -45,17 +50,20 @@ export function toon(o={}){const d={};if(o.bend)d.BEND='';if(o.map)d.MAP='';if(o
   #ifdef GLOW
     c=mix(c,b*1.06,glo);
   #endif
+  #ifdef BEND
+    if(wl>-90.&&wa>0.){float dp=wl-.06-vW.y+sin(vW.x*11.+vW.z*7.)*.012;if(dp>0.)c=mix(c,wc,clamp(.3+dp*.45,0.,.62));c=mix(c,vec3(1.),(1.-smoothstep(.012,.022,abs(dp)))*.95);}
+  #endif
     if(fogD>0.){float d=length(cameraPosition-vW);c=mix(c,fogC,1.-exp(-pow(d*fogD,1.7)));}
     gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
   }`});return m}
 // りんかく線：少しふくらませた 裏がえしの形
-export function ink(o={}){return new T.ShaderMaterial({uniforms:{...LIGHT,w:{value:o.w||.01},c:{value:C(o.color||'#2b2350')},...(o.bend||{})},side:T.BackSide,vertexShader:`${o.bend?BEND:''}uniform float w;varying float D;void main(){vec3 p=position,n=normal;${o.bend?'p=bend(p);':''}
+export function ink(o={}){return new T.ShaderMaterial({uniforms:{...LIGHT,w:{value:o.w||.01},c:{value:C(o.color||'#2b2350')},...(o.bend||{})},side:T.BackSide,vertexShader:`${o.bend?BEND+WL:''}uniform float w;varying float D;void main(){vec3 p=position,n=normal;${o.bend?'p=bend(p);':''}
   vec4 q=vec4(p,1.);
   #ifdef USE_INSTANCING
   q=instanceMatrix*q;n=mat3(instanceMatrix)*n;
   #endif
-  q=modelViewMatrix*q;n=normalize(mat3(modelViewMatrix)*n);float sc=length(modelMatrix[0].xyz);D=-q.z;q.xyz+=n*w*sc;gl_Position=projectionMatrix*q;}`,fragmentShader:`uniform vec3 c,fogC;uniform float fogD;varying float D;void main(){gl_FragColor=vec4(fogD>0.?mix(c,fogC,1.-exp(-pow(D*fogD,1.7))):c,1.);
+  q=modelMatrix*q;n=normalize(mat3(modelMatrix)*n);float sc=length(modelMatrix[0].xyz);q.xyz+=n*w*sc;${o.bend?'q=under(q);':''}q=viewMatrix*q;D=-q.z;gl_Position=projectionMatrix*q;}`,fragmentShader:`uniform vec3 c,fogC;uniform float fogD;varying float D;void main(){gl_FragColor=vec4(fogD>0.?mix(c,fogC,1.-exp(-pow(D*fogD,1.7))):c,1.);
   #include <colorspace_fragment>
   }`})}
 // 同じ場所の頂点の法線をならす（りんかくが われないように）

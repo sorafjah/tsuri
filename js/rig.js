@@ -1,8 +1,8 @@
 // さお・リール・糸・ウキ・しぶき
-import * as T from './three.js?v=2026-12-29a';
-import {clamp,lerp,canvas,tex,rnd,blurDraw} from './tex.js?v=2026-12-29a';
-import {toon,ink} from './anime.js?v=2026-12-29a';
-import {Bag,mat4} from './kit.js?v=2026-12-29a';
+import * as T from './three.js?v=2026-12-29b';
+import {clamp,lerp,canvas,tex,rnd,blurDraw} from './tex.js?v=2026-12-29b';
+import {toon,ink} from './anime.js?v=2026-12-29b';
+import {Bag,mat4} from './kit.js?v=2026-12-29b';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),PI=Math.PI;
 export class Rig{
   constructor(scene,cam){this.scene=scene;this.cam=cam;this.pitch=0;this.pv=0;this.bend=0;this.low=1;this.len=2.5;this.N=22;this.M=8;this.tip=V();this.bob=V();this.crank=0;
@@ -12,7 +12,7 @@ export class Rig{
     this.rod=new T.Group();const rk=ink({w:.0032});this.rod.add(new T.Mesh(g,toon({map:rt,gloss:.5})),new T.Mesh(g,rk));this.rod.children.forEach(m=>m.frustumCulled=false);this.rodG=g;scene.add(this.rod);
     this.guides=[.4,.58,.72,.84,.93,1].map((t,i)=>{const m=new T.Mesh(new T.TorusGeometry(lerp(.03,.012,i/5),.0045,6,16),toon({color:'#fff6c0'}));m.t=t;scene.add(m);return m});
     // 手（てぶくろ）と そで
-    this.hand=(()=>{const b=new Bag();b.ball(0,.012,0,[.052,.055,.05],'#ffffff',{n:18});for(let i=0;i<3;i++)b.ball(-.02,.048-i*.033,.034,[.034,.02,.026],'#ffffff',{n:12,rz:.15});b.ball(.02,.055,.03,[.019,.034,.019],'#ffffff',{n:12,rz:-.7});b.torus(.03,-.045,-.028,.038,.014,'#ffd84d',{rx:.9,ry:0,rz:-.5,n:18});b.tube([[.035,-.055,-.035],[.075,-.12,-.06],[.13,-.26,-.09]],t=>.044+.022*t,(x,y,z)=>Math.floor(y*24)&1?'#4d9bff':'#7fc0ff',14,12);return b.mesh(.0042,{gloss:.3})})();scene.add(this.hand);
+    this.hand=(()=>{const b=new Bag();b.ball(0,.012,0,[.052,.055,.05],'#ffffff',{n:18});for(let i=0;i<3;i++)b.ball(-.02,.048-i*.033,.034,[.034,.02,.026],'#ffffff',{n:12,rz:.15});b.ball(.02,.055,.03,[.019,.034,.019],'#ffffff',{n:12,rz:-.7});b.torus(.03,-.045,-.028,.038,.014,'#ffd84d',{rx:.9,ry:0,rz:-.5,n:18});b.tube([[.035,-.055,-.035],[.075,-.12,-.06],[.13,-.26,-.09],[.24,-.62,-.12],[.42,-1.25,-.14]],t=>.044+.05*t,(x,y,z)=>Math.floor(y*24)&1?'#4d9bff':'#7fc0ff',40,12);return b.mesh(.0042,{gloss:.3})})();scene.add(this.hand);
     // リール（ハンドルが こちらを むいていて、指といっしょに回る）
     const R=this.reel=new T.Group();{const b=new Bag(),c=(r,h,z,col,n=36)=>b.add(new T.CylinderGeometry(r,r,h,n),col,mat4(0,0,z,PI/2));c(.098,.05,-.03,'#4d7dff');c(.106,.016,-.004,'#ffd84d');R.add(b.mesh(.0042,{gloss:.4}))}
     this.spool=new T.Group();const lt=tex(canvas(256,256,q=>{q.fillStyle='#fff';q.fillRect(0,0,256,256);q.translate(128,128);q.fillStyle='#d6f3ff';for(let i=0;i<12;i+=2){q.beginPath();q.moveTo(0,0);q.arc(0,0,128,i*PI/6,(i+1)*PI/6);q.fill()}q.fillStyle='#ffd84d';q.strokeStyle='#2b2350';q.lineWidth=7;q.lineJoin='round';q.beginPath();for(let i=0;i<10;i++){const a=i*PI/5-PI/2,r=i&1?42:86;q.lineTo(Math.cos(a)*r,Math.sin(a)*r)}q.closePath();q.fill();q.stroke()}));const disc=new T.Mesh(new T.CircleGeometry(.09,40),toon({map:lt,glow:.8,rim:0}));disc.position.z=.006;this.spool.add(disc);R.add(this.spool);
@@ -56,11 +56,18 @@ export class Shadow{
 // あみ：うでが 下から 出てきて、いきものを うけとめる
 export class Net{
   constructor(scene){const G=this.G=new T.Group(),mt=tex(canvas(512,256,q=>{q.strokeStyle='#ffffff';q.lineWidth=9;q.lineCap='round';for(let i=-6;i<22;i++){q.beginPath();q.moveTo(i*32,0);q.lineTo(i*32+256,256);q.moveTo(i*32,0);q.lineTo(i*32-256,256);q.stroke()}q.fillStyle='#fff';q.fillRect(0,0,512,14)}),{an:4,rep:[2,1]});
-    const pr=[[1,0],[.99,-.18],[.93,-.44],[.78,-.7],[.5,-.9],[.16,-.98],[.001,-1]].map(p=>new T.Vector2(...p)),bg=new T.LatheGeometry(new T.SplineCurve(pr).getPoints(18),40);const uv=bg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,1-uv.getY(i));this.bag=new T.Mesh(bg,toon({map:mt,cut:1,side:T.DoubleSide,color:'#fff7d8',rim:0,glow:.55}));G.add(this.bag);
+    // 水や 桟橋より 下の ところも かくれない（腕が とぎれないように）
+    const U={uT:{value:0},uA:{value:0},uF:{value:0},uY:{value:0},wl:{value:.62},wa:{value:0},wc:{value:new T.Color()}};
+    const pr=[[1,0],[.99,-.18],[.93,-.44],[.78,-.7],[.5,-.9],[.16,-.98],[.001,-1]].map(p=>new T.Vector2(...p)),bg=new T.LatheGeometry(new T.SplineCurve(pr).getPoints(18),40);const uv=bg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,1-uv.getY(i));this.bag=new T.Mesh(bg,toon({map:mt,cut:1,side:T.DoubleSide,color:'#fff7d8',rim:0,glow:.55,bend:U}));G.add(this.bag);
     const b=new Bag();b.torus(0,0,0,1.02,.06,'#ff7aa8',{rx:PI/2,n:44,rs:10});for(let i=0;i<8;i++){const a=i/8*2*PI;b.torus(Math.cos(a)*1.02,0,Math.sin(a)*1.02,.064,.022,'#fff',{ry:-a+PI/2+PI/2,n:14,rs:6})}
-    // え（にぎる ところ）と 手
-    const d=[-.62,-.42,.66];b.tube([[d[0]*1.17,0,d[2]*1.17],[d[0]*2.6,-.75,d[2]*2.2],[d[0]*4.6,-2.6,d[2]*3.2]],.075,(x,y)=>Math.floor(y*3.2)&1?'#ffd84d':'#fff',18,10);b.ball(d[0]*1.2,-.01,d[2]*1.2,.13,'#ffd84d',{n:14});
-    b.at(mat4(d[0]*2.75,-.88,d[2]*2.27,.35,.2,-.5,2.9));b.ball(0,0,0,[.075,.08,.07],'#ffffff',{n:18});for(let i=0;i<3;i++)b.ball(.03,.045-i*.045,.05,[.05,.028,.036],'#ffffff',{n:12});b.ball(-.045,.05,.045,[.026,.045,.026],'#ffffff',{n:12,rz:.6});b.torus(-.03,-.075,-.01,.052,.02,'#ffd84d',{rx:PI/2-.2,rz:0,ry:.3,n:18});b.tube([[-.03,-.08,-.01],[-.07,-.2,-.03],[-.16,-.6,-.06]],t=>.058+.03*t,(x,y)=>Math.floor(y*5)&1?'#4d9bff':'#7fc0ff',14,12);b.at();G.add(b.mesh(.03,{gloss:.4}));G.visible=false;scene.add(G);this.y=1;this.v=0;this.sc=1}
+    b.ball(-.63,-.01,.67,.09,'#ffd84d',{n:14});G.add(b.mesh(.03,{gloss:.4,bend:U}));
+    // え（長さは 画面に あわせて かわる）と、手・そで（そでは いつも 画面の外まで）
+    const A=this.A=new T.Group(),h=new Bag();h.cyl(0,.5,0,.06,.06,1,(x,y)=>Math.floor(y*5)&1?'#ffd84d':'#ffffff',{n:12});this.pole=h.mesh(0,{gloss:.4,bend:U});this.pole.add(new T.Mesh(this.pole.children[0].geometry,ink({w:0,bend:U})));this.pole.remove(this.pole.children[1]);
+    const k=new Bag();k.ball(0,0,0,[.075,.08,.07],'#ffffff',{n:18});for(let i=0;i<3;i++)k.ball(.03,.045-i*.045,.05,[.05,.028,.036],'#ffffff',{n:12});k.ball(-.045,.05,.045,[.026,.045,.026],'#ffffff',{n:12,rz:.6});k.torus(0,-.078,0,.055,.022,'#ffd84d',{rx:PI/2,n:18});k.tube([[0,-.08,0],[0,-.4,0],[0,-1.2,0],[0,-3,0]],t=>.058+.07*t,(x,y)=>Math.floor(y*5)&1?'#4d9bff':'#7fc0ff',40,12);this.hand=k.mesh(.012,{gloss:.4,bend:U});A.add(this.pole,this.hand);A.visible=G.visible=false;scene.add(A);;scene.add(G);this.y=1;this.v=0;this.sc=1}
+  // H=にぎる 場所、F=そでの 先（画面の下）、r=網の大きさ、k=手の大きさ
+  arm(H,F,r,k){this.G.updateMatrixWorld(true);const a=this.G.localToWorld(V(-.63,-.01,.67)),d=H.clone().sub(a),L=d.length();d.normalize();
+    this.pole.position.copy(a);this.pole.quaternion.setFromUnitVectors(V(0,1,0),d);this.pole.scale.set(k*.55,L,k*.55);
+    this.hand.position.copy(H);this.hand.quaternion.setFromUnitVectors(V(0,-1,0),F.clone().sub(H).normalize());this.hand.scale.setScalar(k)}
   // 下に 引っぱられて はずむ
   hit(v){this.v+=v}
   step(dt){for(let i=0;i<2;i++){this.v+=((1-this.y)*210-this.v*9)*dt/2;this.y+=this.v*dt/2}const w=1+(1-this.y)*.22;this.bag.scale.set(w,this.y,w)}

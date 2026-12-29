@@ -1,6 +1,6 @@
 // 形を ためて 1つに まとめる 道具（1つの場所で 少ない回数で かける）
-import * as T from './three.js?v=2026-12-29a';
-import {toon,ink,weld,inkGeo} from './anime.js?v=2026-12-29a';
+import * as T from './three.js?v=2026-12-29b';
+import {toon,ink,weld,inkGeo} from './anime.js?v=2026-12-29b';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),PI=Math.PI;
 export const mat4=(x,y,z,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),V(sx,sy,sz));
 export class Bag{
@@ -15,7 +15,7 @@ export class Bag{
   torus(x,y,z,R,r,c,o={}){return this.add(new T.TorusGeometry(R,r,o.rs||8,o.n||32,o.arc||2*PI),c,mat4(x,y,z,o.rx,o.ry,o.rz,...(o.s||[1])))}
   geo(){return weld(this.L)}
   // りんかくの太さ w（0なら なし）
-  mesh(w=.02,o={}){const g=this.geo(),G=new T.Group();G.add(new T.Mesh(g,toon({vc:1,...o})));if(w)G.add(new T.Mesh(inkGeo(g),ink({w})));G.children.forEach(m=>m.frustumCulled=false);return G}
+  mesh(w=.02,o={}){const g=this.geo(),G=new T.Group();G.add(new T.Mesh(g,toon({vc:1,...o})));if(w)G.add(new T.Mesh(inkGeo(g),ink({w,bend:o.bend})));G.children.forEach(m=>m.frustumCulled=false);return G}
 }
 const O=new T.Object3D();
 // 同じ形を たくさん：L=[x,y,z,大きさ,ry,rx,rz]

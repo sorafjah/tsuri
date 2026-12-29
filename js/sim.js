@@ -1,6 +1,6 @@
 // 遊びの中身（画面なしで動く）。長さは m、時間は 秒、巻く速さは 回転/秒
-import {CFG} from './cfg.js?v=2026-12-29a';
-import {FISH} from './species.js?v=2026-12-29a';
+import {CFG} from './cfg.js?v=2026-12-29b';
+import {FISH} from './species.js?v=2026-12-29b';
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t;
 export class Sim{
   constructor(rng=Math.random){this.rng=rng;this.dex={};this.ev=[];this.placeN=[0,0,0];this.pity=[0,0,0];this.begin(0,true)}
