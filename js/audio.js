@@ -18,6 +18,7 @@ const S={
  bite(t){tone(300,t,.3,.5,'sine',70);hiss(t,.35,.35,900,240,.8);[988,1319].forEach((f,i)=>{tone(f,t+.05+i*.09,.22,.2,'square');tone(f*2,t+.05+i*.09,.18,.06)})},
  hook(t){hiss(t,.2,.45,700,3600,1.4);[523,784,1047].forEach((f,i)=>tone(f,t+i*.055,.2,.2,'triangle'))},
  splash(t,k=1){hiss(t,.55*Math.sqrt(k),.42*k,2400,420,.6);hiss(t+.05,.8,.16*k,5200,1800,.5,'highpass');tone(150,t,.22,.28*k,'sine',60)},
+ net(t){tone(300,t,.16,.5,'sine',95);hiss(t,.13,.3,900,300,.8);[660,880].forEach((f,i)=>tone(f,t+.1+i*.08,.14,.16,'triangle',f*1.12))},
  warn(t){tone(392,t,.1,.16,'square');tone(392,t+.13,.1,.16,'square')},
  calm(t){tone(660,t,.12,.1,'triangle');tone(880,t+.09,.16,.1,'triangle')},
  lost(t){tone(1400,t,.05,.3,'square',300);hiss(t,.12,.3,4000,900,1);[440,392,330].forEach((f,i)=>tone(f,t+.18+i*.14,.24,.13,'triangle'))},

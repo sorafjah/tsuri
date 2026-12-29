@@ -1,58 +1,51 @@
-// 空と水。水は うつりこみ（上下さかさのカメラ）＋さざなみ＋輪のもよう
-import * as T from './three.js?v=2026-12-25a';
-import {waveNormal,noise,fbm} from './tex.js?v=2026-12-25a';
-const V=(x,y,z)=>new T.Vector3(x,y,z);
+// 空・雲と、絵のような水。うつりこみは かかず、色の だんと 光のあみ・白いすじ・輪のもようで 見せる（軽い）
+import * as T from './three.js?v=2026-12-29a';
+import {noise,fbm,canvas,tex,rnd} from './tex.js?v=2026-12-29a';
+const V=(x,y,z)=>new T.Vector3(x,y,z),C=c=>new T.Color(c);
 export const waveH=(A,x,z,t)=>A*(Math.sin(x*.32+t*1.05)+.7*Math.sin(z*.55-t*1.35+x*.21)+.35*Math.sin(x*.9+z*.7+t*2.1))/2.05;
-let nTex;export function noiseTex(){if(nTex)return nTex;const n=256,N=noise(256,11),d=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=(y*n+x)*4;d[i]=fbm(N,x/8,y/8,4)*255;d[i+1]=fbm(N,x/4+40,y/4+9,3)*255;d[i+2]=N(x*1.0,y*1.0)*255;d[i+3]=255}
-  nTex=new T.DataTexture(d,n,n);nTex.wrapS=nTex.wrapT=T.RepeatWrapping;nTex.minFilter=T.LinearMipmapLinearFilter;nTex.magFilter=T.LinearFilter;nTex.generateMipmaps=true;nTex.needsUpdate=true;return nTex}
-const C=c=>new T.Color(c);
-export function makeSky(){const u={top:{value:C('#fff')},mid:{value:C('#fff')},hor:{value:C('#fff')},sun:{value:V(0,1,0)},sunC:{value:C('#fff')},cl:{value:C('#fff')},cs:{value:C('#fff')},cov:{value:.5},t:{value:0},nt:{value:noiseTex()},gl:{value:1}};
-  const m=new T.ShaderMaterial({uniforms:u,side:T.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec3 d;uniform vec3 top,mid,hor,sun,sunC,cl,cs;uniform float cov,t,gl;uniform sampler2D nt;
-  float f(vec2 p){return texture2D(nt,p).r*.62+texture2D(nt,p*2.7+.3).g*.27+texture2D(nt,p*7.1+.7).g*.11;}
-  void main(){vec3 n=normalize(d);float y=max(n.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.16,y));c=mix(c,top,smoothstep(.12,.75,y));
-   float s=max(dot(n,sun),0.);c+=sunC*(pow(s,7.)*.16+pow(s,60.)*.28)*gl+sunC*smoothstep(.9992,.9996,s)*3.;
-   vec2 p=n.xz/(y+.13)*.075+vec2(t*.0009,0.);float k=f(p),k2=f(p+sun.xz*.022+vec2(0.,.004));float a=smoothstep(cov,cov+.16,k)*smoothstep(.015,.12,y);
-   float li=clamp((k-k2)*5.+.62,0.,1.);vec3 q=mix(cs,cl,li);q+=sunC*pow(s,12.)*.25;c=mix(c,q,a*.94);gl_FragColor=vec4(c,1.);
-   #include <tonemapping_fragment>
+const dataTex=(d,n)=>{const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t};
+// R:光のあみ G:なめらかなむら B:こまかいむら（つなぎ目なし）
+function waterTex(){const n=256,G=8,r=rnd(12),P=[];for(let i=0;i<G*G;i++)P.push([(i%G+.15+r()*.7)/G,((i/G|0)+.15+r()*.7)/G]);const N=noise(256,11),d=new Uint8Array(n*n*4);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x/n,v=y/n,cx=u*G|0,cy=v*G|0;let a=9,b=9;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const gx=cx+i,gy=cy+j,p=P[((gy+G)%G)*G+(gx+G)%G],e=Math.hypot(p[0]+Math.floor(gx/G)-u,p[1]+Math.floor(gy/G)-v);if(e<a){b=a;a=e}else if(e<b)b=e}
+    const i=(y*n+x)*4;d[i]=Math.min(1,(b-a)*G*1.1)*255;d[i+1]=fbm(N,x/32,y/32,1)*0+255*(()=>{const q=(X,Y)=>N(((X%8)+8)%8,((Y%8)+8)%8);const X=u*8,Y=v*8,ix=X|0,iy=Y|0,S=t=>t*t*(3-2*t),fx=S(X-ix),fy=S(Y-iy);return (q(ix,iy)*(1-fx)+q(ix+1,iy)*fx)*(1-fy)+(q(ix,iy+1)*(1-fx)+q(ix+1,iy+1)*fx)*fy})();d[i+2]=N(x,y)*255;d[i+3]=255}return dataTex(d,n)}
+// もくもく雲：丸の かさなりに、かげの だんを つける
+export function cloudTex(seed,li='#ffffff',sh='#cfdcff',sh2='#b4c6f8'){return tex(canvas(512,256,g=>{const r=rnd(seed),L=[],n=9+r()*4|0;for(let i=0;i<n;i++){const t=i/(n-1)*2-1,h=Math.pow(1-t*t,.7);L.push([256+t*190,196-h*(40+r()*62),26+h*(24+r()*30)])}L.push([256,170,62],[200,176,50],[320,178,48]);
+  const path=(dx,dy,k)=>{g.beginPath();for(const[x,y,q]of L){g.moveTo(x+dx+q*k,y+dy);g.arc(x+dx,y+dy,Math.max(1,q*k),0,7)}};g.save();g.beginPath();g.rect(0,0,512,206);g.clip();path(0,0,1);g.fillStyle=sh2;g.fill();g.clip('nonzero');path(-5,-14,.96);g.fillStyle=sh;g.fill();path(-9,-28,.86);g.fillStyle=li;g.fill();g.restore();
+  g.globalCompositeOperation='destination-out';for(let i=0;i<9;i++){g.beginPath();g.ellipse(50+i*52+r()*20,212,34+r()*14,9+r()*7,0,0,7);g.fill()}}),{an:2})}
+export function makeSky(){const u={top:{value:C('#fff')},mid:{value:C('#fff')},hor:{value:C('#fff')},sun:{value:V(0,1,0)},sunC:{value:C('#fff')},t:{value:0}};
+  const m=new T.ShaderMaterial({uniforms:u,side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec3 d;uniform vec3 top,mid,hor,sun,sunC;uniform float t;
+  void main(){vec3 n=normalize(d);float y=max(n.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.17,y));c=mix(c,top,smoothstep(.13,.6,y));float s=dot(n,sun),a=atan(n.y-sun.y,n.x-sun.x);
+   float ray=smoothstep(.25,.75,abs(fract(a*2.546+t*.006)*2.-1.));c=mix(c,sunC,ray*.17*smoothstep(.78,.995,s)*(1.-smoothstep(.99,1.,s)));
+   c=mix(c,sunC,.35*smoothstep(.9925,.9932,s));c=mix(c,vec3(1.,1.,.93),smoothstep(.9962,.9966,s));gl_FragColor=vec4(c,1.);
    #include <colorspace_fragment>
   }`});
-  const s=new T.Mesh(new T.SphereGeometry(400,32,20),m);s.renderOrder=-10;s.frustumCulled=false;return{mesh:s,u}}
+  const G=new T.Group(),s=new T.Mesh(new T.SphereGeometry(400,24,16),m);s.renderOrder=-10;s.frustumCulled=false;G.add(s);const mt=[3,8,21].map(k=>new T.MeshBasicMaterial({map:cloudTex(k),transparent:true,depthWrite:false,fog:false})),pg=new T.PlaneGeometry(1,.5),cl=[];
+  [[-96,86,-230,108,0],[58,100,-250,130,1],[128,52,-240,92,2],[-40,52,-260,74,1],[-160,56,-240,100,2],[14,142,-240,96,0],[-86,150,-220,84,2],[190,92,-230,120,0]].forEach(([x,y,z,w,k],i)=>{const c=new T.Mesh(pg,mt[k]);c.position.set(x,y,z);c.scale.set(i&1?-w:w,w,1);if(i&1)c.scale.x=w;c.renderOrder=-9;G.add(c);cl.push(c)});
+  return{mesh:G,u,cl,step(dt){u.t.value+=dt;cl.forEach((c,i)=>{c.position.x+=dt*(.9+.3*(i%3));if(c.position.x>230)c.position.x=-230})}}}
 export function makeWater(){
-  const cam=new T.PerspectiveCamera(),mat=new T.Matrix4(),rt=new T.WebGLRenderTarget(512,512,{type:T.HalfFloatType,samples:0});
-  const u={nm:{value:waveNormal()},nt:{value:noiseTex()},rf:{value:rt.texture},tm:{value:mat},t:{value:0},A:{value:0},ns:{value:.1},nf:{value:1},flow:{value:new T.Vector2()},deep:{value:C('#134')},shal:{value:C('#6a8')},bed:{value:C('#987')},sun:{value:V(0,1,0)},sunC:{value:C('#fff')},fogC:{value:C('#cde')},fogD:{value:.01},foam:{value:0},slope:{value:.4},rip:{value:Array.from({length:8},()=>new T.Vector4(0,0,9,0))},cam:{value:V(0,0,0)},spk:{value:1}};
-  const g=new T.PlaneGeometry(2,2,90,90),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setXYZ(i,Math.sign(x)*Math.pow(Math.abs(x),2.4)*260,0,-Math.pow((y+1)/2,2.6)*330+1.2)}
-  const m=new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,vertexShader:`uniform mat4 tm;uniform float t,A;varying vec4 r;varying vec3 w;varying vec2 g;
-  void main(){vec3 p=(modelMatrix*vec4(position,1.)).xyz;float fa=A/(1.+length(p.xz)*.012);
-   float a=p.x*.32+t*1.05,b=p.z*.55-t*1.35+p.x*.21,c=p.x*.9+p.z*.7+t*2.1;r=tm*vec4(p,1.);
-   p.y+=fa*(sin(a)+.7*sin(b)+.35*sin(c))/2.05;g=fa/2.05*vec2(.32*cos(a)+.147*cos(b)+.315*cos(c),.385*cos(b)+.245*cos(c));w=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-  fragmentShader:`uniform sampler2D nm,nt,rf;uniform float t,ns,nf,fogD,foam,slope,spk,A;uniform vec2 flow;uniform vec3 deep,shal,bed,sun,sunC,fogC,cam;uniform vec4 rip[8];varying vec4 r;varying vec3 w;varying vec2 g;
-  vec2 N(vec2 p){return texture2D(nm,p).rg*2.-1.;}
-  void main(){vec3 E=cam-w;float d=length(E);E/=d;vec2 p=w.xz*nf,f=flow*t;
-   vec2 n=N(p*.055-f*.055+vec2(t*.006,t*.009))*.9+N(p*.17-f*.17+vec2(-t*.02,t*.016))*.7+N(p.yx*.43-f.yx*.43+vec2(t*.03,-t*.024))*.45*(1.-smoothstep(8.,40.,d));
-   n*=ns;n/=(1.+d*.018);n-=g*1.3;float rc=0.;
-   for(int i=0;i<8;i++){vec4 q=rip[i];if(q.w>0.){vec2 v=w.xz-q.xy;float l=length(v)+.001,R=q.z*1.15,wd=.16+q.z*.34;float k=exp(-pow((l-R*.72)/wd,2.))*exp(-q.z*.95)*q.w;float s=sin((l-R)*(13.-min(q.z,3.)*2.));n+=v/l*s*k*.5;rc+=max(0.,s)*k;}}
-   vec3 M=normalize(vec3(n.x,1.,n.y));float c=max(dot(E,M),0.),F=.025+.975*pow(1.-c,4.6);F=min(F,.93);
-   vec2 uv=r.xy/r.w;uv+=n*vec2(.42,.55)*min(1.,6./d+.35);vec3 R=texture2D(rf,clamp(uv,.002,.998)).rgb;
-   float z=max(-w.z-1.6,0.),dp=z*slope*(.8+.5*texture2D(nt,w.xz*.012).r);vec2 bp=w.xz+n*.7-E.xz*dp*.55;
-   float ca=texture2D(nm,bp*.13+vec2(t*.012,0.)).r+texture2D(nm,bp*.11-vec2(0.,t*.014)).g;ca=pow(max(0.,1.-abs(ca-1.)*2.6),3.);
-   vec3 bt=bed*(.55+.7*texture2D(nt,bp*.09).g+.35*texture2D(nt,bp*.4).b)+sunC*ca*.13;
-   vec3 B=mix(bt*mix(vec3(1.),shal*1.7,.45),shal,1.-exp(-dp*1.1));B=mix(B,deep,1.-exp(-dp*.42));
-   vec3 col=mix(B,R,F);
-   vec3 h=normalize(sun+E);float sp=pow(max(dot(M,h),0.),420.)*2.2+pow(max(dot(normalize(vec3(n.x*2.2,1.,n.y*2.2)),h),0.),1500.)*5.*spk;col+=sunC*min(sp,3.)*spk;
-   col+=vec3(.55,.6,.62)*rc*.16;
-   if(foam>0.){vec2 q=w.xz*vec2(.06,.2)-f*vec2(.06,.0);float k=texture2D(nt,q+n*.05).r*.6+texture2D(nt,q*3.1-f*vec2(.05,0.)).g*.4;k=smoothstep(.66-.1*foam,.86,k+max(0.,length(g)-.03)*A*1.2);col=mix(col,vec3(.93,.97,1.)*.95,k*.62*foam);}
-   col=mix(col,fogC,1.-exp(-pow(d*fogD,1.6)));gl_FragColor=vec4(col,1.);
-   #include <tonemapping_fragment>
+  const u={nt:{value:waterTex()},t:{value:0},A:{value:0},flow:{value:new T.Vector2()},near:{value:C('#fff')},mid:{value:C('#fff')},far:{value:C('#fff')},line:{value:C('#fff')},refl:{value:C('#fff')},rz:{value:new T.Vector2(27,8)},net:{value:.5},streak:{value:.5},sunC:{value:C('#fff')},fogC:{value:C('#cde')},fogD:{value:.01},sun:{value:V(0,1,0)},rip:{value:Array.from({length:8},()=>new T.Vector4(0,0,9,0))},cam:{value:V(0,0,0)}};
+  const g=new T.PlaneGeometry(2,2,56,64),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setXYZ(i,Math.sign(x)*Math.pow(Math.abs(x),2.4)*260,0,-Math.pow((y+1)/2,2.6)*330+1.2)}
+  const m=new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,vertexShader:`uniform float t,A;varying vec3 w;varying float cr;
+  void main(){vec3 p=(modelMatrix*vec4(position,1.)).xyz;float fa=A/(1.+length(p.xz)*.012);float h=(sin(p.x*.32+t*1.05)+.7*sin(p.z*.55-t*1.35+p.x*.21)+.35*sin(p.x*.9+p.z*.7+t*2.1))/2.05;cr=h*step(.02,A);p.y+=fa*h;w=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+  fragmentShader:`uniform sampler2D nt;uniform float t,net,streak,fogD;uniform vec2 flow,rz;uniform vec3 near,mid,far,line,refl,sunC,fogC,cam,sun;uniform vec4 rip[8];varying vec3 w;varying float cr;
+  void main(){vec3 E=cam-w;float d=length(E);vec2 p=w.xz,f=flow*t;vec2 wb=(texture2D(nt,p*.03-f*.03+t*.004).gg-.5);wb.y=texture2D(nt,p.yx*.034-f.yx*.034-t*.005).g-.5;
+   float z=-p.y+wb.x*7.;vec3 c=mix(near,mid,smoothstep(3.,12.,z)*.55+.45*smoothstep(7.4,7.9,z));c=mix(c,far,smoothstep(12.,46.,z)*.6+.4*smoothstep(19.,20.5,z));
+   // きしの 色が うつる
+   float rr=(rz.x+z*0.+p.y)/rz.y+(texture2D(nt,vec2(p.x*.1,p.y*.012)+vec2(t*.01,0.)).g-.5)*1.1;c=mix(c,refl,smoothstep(.62,.5,rr)*step(p.y,-rz.x+rz.y*1.6)*.62);
+   // なみの 明るいところ
+   c=mix(c,mix(c,line,.5),smoothstep(.34,.38,cr)*.42);
+   // 光の あみ
+   vec2 q=p*vec2(.135,.17)-f*.135+wb*.35;float e=texture2D(nt,q+vec2(t*.006,0.)).r,e2=texture2D(nt,q*1.33+.37-vec2(0.,t*.009)).r;float k=1.-smoothstep(6.,34.,d);
+   float ln=(1.-smoothstep(.09,.16,e))+(1.-smoothstep(.05,.1,e2))*.45;c=mix(c,line,min(1.,ln)*net*k);
+   // 遠くの 白いすじ
+   float s=texture2D(nt,vec2(p.x*.02,p.y*.11)-f*vec2(.02,.0)+vec2(t*.006,wb.x*.08)).g*.62+texture2D(nt,vec2(p.x*.047,p.y*.31)-f*vec2(.047,0.)-vec2(t*.01,0.)).g*.38;float sk=smoothstep(.665,.68,s)*smoothstep(5.,13.,d)*(1.-smoothstep(120.,220.,d));c=mix(c,line,sk*streak);
+   // きらきら
+   vec2 sd=normalize(sun.xz),pv=normalize(p-cam.xz);float al=smoothstep(.72,1.,dot(sd,pv));vec2 gq=floor(p*vec2(3.2,2.2));float h=fract(sin(dot(gq,vec2(12.98,78.23)))*43758.5),tw=sin(t*(1.6+h*2.)+h*40.);vec2 gp=fract(p*vec2(3.2,2.2))-.5;float st=smoothstep(.02+.0009*d,.0,abs(gp.x*gp.y))*smoothstep(.45,.1,length(gp));c=mix(c,vec3(1.),step(.93-.05*al,h)*smoothstep(.55,.9,tw)*st*smoothstep(3.,6.,d)*(1.-smoothstep(26.,46.,d)));
+   // 輪の もよう
+   for(int i=0;i<8;i++){vec4 r=rip[i];if(r.w>0.){float l=length((p-r.xy)*vec2(1.,1.15)),o=1.-smoothstep(1.,2.6,r.z);for(int j=0;j<2;j++){float R=(r.z*1.05-float(j)*.38)*(.6+.4*r.w)+.12;if(R>.1)c=mix(c,vec3(1.),(1.-smoothstep(.045,.07,abs(l-R)-.03*o))*o*min(1.,r.w)*.9);}}}
+   c=mix(c,fogC,1.-exp(-pow(d*fogD,1.7)));gl_FragColor=vec4(c,1.);
    #include <colorspace_fragment>
   }`});
-  const w=new T.Mesh(g,m);w.frustumCulled=false;let ri=0,age=0;
-  const pl=new T.Plane(),q=new T.Vector4(),cp=new T.Vector4();
-  return{mesh:w,u,rt,ripple(x,z,a=1){const r=u.rip.value[ri=(ri+1)%8];r.set(x,z,0,a)},step(dt){u.t.value+=dt;for(const r of u.rip.value){r.z+=dt;if(r.z>4.5)r.w=0}},
-   size(w,h){rt.setSize(Math.max(64,w|0),Math.max(64,h|0))},
-   reflect(R,S,C,hide){ // うつりこみを かく
-     cam.copy(C,false);cam.matrixAutoUpdate=false;const M=new T.Matrix4().makeScale(1,-1,1);
-     cam.matrixWorld.copy(M).multiply(C.matrixWorld).multiply(new T.Matrix4().makeScale(1,-1,1));cam.matrixWorldInverse.copy(cam.matrixWorld).invert();cam.projectionMatrix.copy(C.projectionMatrix);
-     mat.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
-     pl.set(V(0,1,0),.02).applyMatrix4(cam.matrixWorldInverse);cp.set(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant);const e=cam.projectionMatrix.elements;q.set((Math.sign(cp.x)+e[8])/e[0],(Math.sign(cp.y)+e[9])/e[5],-1,(1+e[10])/e[14]);cp.multiplyScalar(2/cp.dot(q));e[2]=cp.x;e[6]=cp.y;e[10]=cp.z+1;e[14]=cp.w;
-     const v=hide.map(o=>o.visible);hide.forEach(o=>o.visible=false);w.visible=false;const tm=R.toneMapping,au=S.matrixWorldAutoUpdate;R.toneMapping=T.NoToneMapping;R.setRenderTarget(rt);R.clear();R.render(S,cam);R.setRenderTarget(null);R.toneMapping=tm;w.visible=true;hide.forEach((o,i)=>o.visible=v[i])}}}
+  const w=new T.Mesh(g,m);w.frustumCulled=false;let ri=0;
+  return{mesh:w,u,ripple(x,z,a=1){u.rip.value[ri=(ri+1)%8].set(x,z,0,a)},step(dt){u.t.value+=dt;for(const r of u.rip.value){r.z+=dt;if(r.z>2.6)r.w=0}}}}
